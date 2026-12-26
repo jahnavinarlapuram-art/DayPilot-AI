@@ -1,0 +1,1235 @@
+/* ==========================================================================
+   DayPilot — Page-Specific Apple-Level Layouts
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Dashboard
+   -------------------------------------------------------------------------- */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.kpi-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-card);
+    transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.kpi-card:hover {
+    transform: translateY(-1px);
+    border-color: var(--border-medium);
+}
+
+.kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.kpi-label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.kpi-value {
+    font-size: 1.7rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.kpi-meta {
+    margin-top: 4px;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.col-span-7 { grid-column: span 7; }
+.col-span-5 { grid-column: span 5; }
+.col-span-6 { grid-column: span 6; }
+.col-span-8 { grid-column: span 8; }
+.col-span-4 { grid-column: span 4; }
+.col-span-12 { grid-column: span 12; }
+
+/* Dashboard Agenda & Quick Task Rows */
+.agenda-list,
+.dash-task-list,
+.dash-email-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.agenda-row {
+    display: grid;
+    grid-template-columns: 88px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+}
+
+.agenda-time {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.agenda-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.agenda-meta {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.dash-task-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    transition: background-color var(--transition-fast), opacity var(--transition-fast);
+}
+
+.dash-task-row:hover {
+    background-color: var(--bg-surface-hover);
+}
+
+.dash-task-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.dash-task-title {
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dash-task-row.is-done .dash-task-title {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+.dash-quick-ask {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.productivity-layout {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 20px;
+    align-items: center;
+}
+
+.progress-ring-box {
+    width: 122px;
+    height: 122px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    margin: 0 auto;
+}
+
+.progress-ring-inner {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background-color: var(--bg-surface);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-subtle);
+}
+
+.progress-ring-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.progress-ring-label {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+}
+
+.productivity-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.metric-bar-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.metric-bar-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.metric-bar-track {
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-input);
+    overflow: hidden;
+}
+
+.metric-bar-fill {
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--accent-gradient);
+    transition: width 500ms var(--ease-apple);
+}
+
+/* --------------------------------------------------------------------------
+   2. AI Assistant
+   -------------------------------------------------------------------------- */
+.assistant-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.chat-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 610px;
+    padding: 0;
+    overflow: hidden;
+}
+
+.chat-card-header {
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.chat-context-bar {
+    padding: 9px 20px;
+    border-bottom: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface-elevated);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.context-toggles {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.context-toggle-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.chat-messages {
+    flex: 1;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+    max-height: 440px;
+}
+
+.chat-empty-wrapper {
+    margin: auto 0;
+}
+
+.chat-empty-wrapper[hidden] {
+    display: none;
+}
+
+.message-row {
+    display: flex;
+    gap: 10px;
+    max-width: 86%;
+}
+
+.message-row.user {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+
+.message-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.message-avatar.ai {
+    background: var(--accent-ai-gradient);
+    color: #ffffff;
+}
+
+.message-avatar.user {
+    background-color: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+}
+
+.message-bubble {
+    padding: 11px 14px;
+    border-radius: 14px;
+    font-size: 0.885rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.message-row.assistant .message-bubble {
+    background-color: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    border-top-left-radius: 4px;
+    color: var(--text-primary);
+}
+
+.message-row.user .message-bubble {
+    background-color: var(--accent);
+    color: #ffffff;
+    border-top-right-radius: 4px;
+}
+
+.message-meta {
+    font-size: 0.7rem;
+    color: var(--text-faint);
+    margin-top: 4px;
+}
+
+.suggested-prompts-bar {
+    padding: 10px 20px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.prompt-chip {
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.prompt-chip:hover {
+    background-color: var(--accent-soft);
+    border-color: var(--border-strong);
+    color: var(--accent-text);
+}
+
+.chat-input-form {
+    padding: 14px 20px 18px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.chat-input {
+    flex: 1;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 11px 14px;
+    font-size: 0.89rem;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.chat-input:focus {
+    background-color: var(--bg-surface);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.proposed-actions-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.proposed-actions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.action-card {
+    background-color: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.action-card.is-executed {
+    border-color: var(--status-connected-border);
+    background-color: var(--status-connected-bg);
+}
+
+.action-card.is-rejected {
+    opacity: 0.62;
+}
+
+.action-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.action-card-title {
+    font-size: 0.865rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.action-card-summary {
+    font-size: 0.79rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+.action-buttons-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.action-buttons-row .btn {
+    flex: 1;
+}
+
+/* --------------------------------------------------------------------------
+   3. Calendar
+   -------------------------------------------------------------------------- */
+.calendar-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.calendar-nav-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.calendar-period-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-left: 6px;
+}
+
+.calendar-view-container {
+    display: none;
+}
+
+.calendar-view-container.active {
+    display: block;
+}
+
+.time-slots-list {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.time-slot-row {
+    display: grid;
+    grid-template-columns: 84px 1fr;
+    min-height: 58px;
+    border-bottom: 1px solid var(--border-subtle);
+    position: relative;
+}
+
+.time-slot-row:last-child {
+    border-bottom: none;
+}
+
+.time-slot-row.is-current-hour {
+    background-color: rgba(0, 122, 255, 0.03);
+}
+
+.time-slot-label {
+    padding: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    background-color: var(--bg-surface-elevated);
+    border-right: 1px solid var(--border-subtle);
+    font-variant-numeric: tabular-nums;
+}
+
+.time-slot-content {
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    transition: background-color var(--transition-fast);
+}
+
+.time-slot-content:hover {
+    background-color: var(--bg-surface-hover);
+}
+
+.slot-free-hint {
+    font-size: 0.76rem;
+    color: var(--text-faint);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.slot-add-ghost {
+    opacity: 0;
+    font-size: 0.74rem;
+    color: var(--accent-text);
+    font-weight: 500;
+    transition: opacity var(--transition-fast);
+}
+
+.time-slot-content:hover .slot-add-ghost {
+    opacity: 1;
+}
+
+.cal-event-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 11px;
+    border-radius: var(--radius-sm);
+    background-color: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    color: var(--text-primary);
+    font-size: 0.82rem;
+}
+
+.cal-event-pill.source-google {
+    border-left-color: #5e5ce6;
+    background-color: rgba(94, 92, 230, 0.11);
+}
+
+.cal-event-meta {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Free Slots Drawer Strip */
+.free-slots-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background-color: var(--status-connected-bg);
+    border: 1px solid var(--status-connected-border);
+}
+
+/* Weekly & Monthly Grids */
+.week-grid-wrapper {
+    overflow-x: auto;
+}
+
+.week-grid {
+    min-width: 720px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.week-header-row,
+.week-body-row {
+    display: grid;
+    grid-template-columns: 74px repeat(7, minmax(0, 1fr));
+}
+
+.week-header-row {
+    background-color: var(--bg-surface-elevated);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.week-day-head {
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    border-left: 1px solid var(--border-subtle);
+}
+
+.week-day-head.today {
+    color: var(--accent-text);
+    background-color: var(--accent-soft);
+}
+
+.week-body-row {
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.week-body-row:last-child {
+    border-bottom: none;
+}
+
+.week-time-cell {
+    padding: 10px 8px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    background-color: var(--bg-surface-elevated);
+    font-variant-numeric: tabular-nums;
+}
+
+.week-slot-cell {
+    min-height: 52px;
+    padding: 4px;
+    border-left: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.week-mini-event {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 6px;
+    border-radius: 5px;
+    background-color: var(--accent-soft);
+    color: var(--accent-text);
+    border-left: 2px solid var(--accent);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.month-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    background-color: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    border-bottom: none;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.month-weekday {
+    padding: 9px;
+    text-align: center;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.month-days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    border: 1px solid var(--border-subtle);
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    overflow: hidden;
+}
+
+.month-day-cell {
+    min-height: 92px;
+    padding: 8px;
+    border-right: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    text-align: left;
+    transition: background-color var(--transition-fast);
+}
+
+.month-day-cell:hover {
+    background-color: var(--bg-surface-hover);
+}
+
+.month-day-cell.other-month {
+    opacity: 0.44;
+    background-color: var(--bg-surface-elevated);
+}
+
+.month-day-cell.today .month-day-number {
+    background-color: var(--accent);
+    color: #ffffff;
+}
+
+.month-day-cell.selected {
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.month-day-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.month-event-dot-row {
+    width: 100%;
+    font-size: 0.68rem;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background-color: var(--accent-soft);
+    color: var(--accent-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   4. Task Manager (Apple Reminders + Clean Kanban)
+   -------------------------------------------------------------------------- */
+.task-quickbar {
+    margin-bottom: 16px;
+}
+
+.task-form-grid {
+    display: grid;
+    grid-template-columns: minmax(220px, 2fr) repeat(3, minmax(120px, 1fr));
+    gap: 12px;
+    align-items: end;
+}
+
+.form-field-full {
+    grid-column: 1 / -1;
+}
+
+.task-form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.tasks-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.tasks-toolbar-left,
+.tasks-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.priority-filter-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.filter-pill {
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition: all var(--transition-fast);
+}
+
+.filter-pill:hover {
+    color: var(--text-primary);
+    border-color: var(--border-medium);
+}
+
+.filter-pill.active {
+    background-color: var(--accent-soft);
+    border-color: var(--border-strong);
+    color: var(--accent-text);
+    font-weight: 600;
+}
+
+.kanban-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.kanban-column {
+    display: flex;
+    flex-direction: column;
+    min-height: 360px;
+    transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.kanban-count {
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-surface-elevated);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-subtle);
+    font-variant-numeric: tabular-nums;
+}
+
+.task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 80px;
+}
+
+.column-empty-state[hidden] {
+    display: none;
+}
+
+.task-card {
+    background-color: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.task-card-header-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.task-card-check-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+}
+
+.task-card-title {
+    font-size: 0.91rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.35;
+    word-break: break-word;
+}
+
+.task-card.is-completed {
+    opacity: 0.72;
+}
+
+.task-card.is-completed .task-card-title {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+.task-card-desc {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+    padding-left: 32px;
+    word-break: break-word;
+}
+
+.task-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-left: 32px;
+    flex-wrap: wrap;
+}
+
+.task-deadline {
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.task-deadline.overdue {
+    color: var(--priority-high-text);
+    font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   5. Emails
+   -------------------------------------------------------------------------- */
+.emails-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.email-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.email-row {
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.email-row:hover {
+    background-color: var(--bg-surface-hover);
+    border-color: var(--border-medium);
+}
+
+.email-row.selected {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+}
+
+.email-row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.email-sender {
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.email-date {
+    font-size: 0.72rem;
+    color: var(--text-faint);
+    white-space: nowrap;
+}
+
+.email-subject {
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.email-snippet {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+/* --------------------------------------------------------------------------
+   6. Settings (macOS System Settings Two-Pane Layout)
+   -------------------------------------------------------------------------- */
+.settings-shell {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.settings-nav {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 8px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    position: sticky;
+    top: calc(var(--header-height) + 16px);
+}
+
+.settings-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-align: left;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.settings-nav-item:hover {
+    background-color: var(--bg-surface-hover);
+    color: var(--text-primary);
+}
+
+.settings-nav-item.active {
+    background-color: var(--accent-soft);
+    color: var(--accent-text);
+    font-weight: 600;
+}
+
+.settings-nav-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background-color: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    color: var(--text-muted);
+}
+
+.settings-nav-item.active .settings-nav-icon {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+}
+
+.settings-nav-icon svg {
+    width: 14px;
+    height: 14px;
+}
+
+.settings-panels {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.settings-panel {
+    display: none;
+}
+
+.settings-panel.active {
+    display: block;
+    animation: fadeSlideUp 0.2s var(--ease-apple) both;
+}
+
+.settings-group-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow-card);
+}
+
+.settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.settings-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.settings-card-footer {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.settings-disclosure {
+    margin-top: 14px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-surface-elevated);
+    padding: 10px 14px;
+}
+
+.settings-disclosure summary {
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    user-select: none;
+}
+
+.settings-disclosure[open] summary {
+    margin-bottom: 12px;
+    color: var(--text-primary);
+}
+
+@media (max-width: 900px) {
+    .settings-shell {
+        grid-template-columns: 1fr;
+    }
+    .settings-nav {
+        position: static;
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 6px;
+    }
+    .settings-nav-item {
+        width: auto;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+}
+
+.env-code-block {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+    overflow-x: auto;
+}
+
+/* Responsive Grids */
+@media (max-width: 1200px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .assistant-layout,
+    .kanban-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 1024px) {
+    .col-span-7,
+    .col-span-5,
+    .col-span-6,
+    .col-span-8,
+    .col-span-4 {
+        grid-column: span 12;
+    }
+    .settings-grid {
+        grid-template-columns: 1fr;
+    }
+    .task-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .form-field-wide {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 640px) {
+    .card {
+        padding: 16px;
+    }
+    .kpi-grid,
+    .task-form-grid,
+    .modal-two-col,
+    .productivity-layout {
+        grid-template-columns: 1fr;
+    }
+    .chat-card {
+        min-height: 480px;
+    }
+    .chat-card-header,
+    .chat-context-bar,
+    .chat-messages,
+    .suggested-prompts-bar,
+    .chat-input-form {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+    .message-row {
+        max-width: 94%;
+    }
+    .month-day-cell {
+        min-height: 64px;
+        padding: 5px;
+    }
+}

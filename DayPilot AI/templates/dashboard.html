@@ -1,0 +1,393 @@
+{% extends "base.html" %}
+{% from "components/empty_state.html" import empty_state %}
+{% from "components/status_badge.html" import status_badge %}
+
+{% block title %}Today{% endblock %}
+{% block page_label %}Today{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1 class="page-heading" id="dashboard-greeting">Today's Workspace</h1>
+        <p class="page-subtitle">
+            Your schedule, priority tasks, open focus windows, and assistant in one calm view.
+        </p>
+    </div>
+    <div class="page-header-actions">
+        <a href="{{ url_for('assistant') }}" class="btn btn-ai">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+            </svg>
+            Organize My Day
+        </a>
+        <a href="{{ url_for('tasks') }}" class="btn btn-secondary">+ New Task</a>
+    </div>
+</section>
+
+<!-- Daily Overview Metrics (Number Odometer) -->
+<section class="kpi-grid" aria-label="Daily metrics">
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span class="kpi-label">Today's Events</span>
+            {{ status_badge(integrations.google_calendar.connected, label_connected='Google Sync', label_pending='Local') }}
+        </div>
+        <div class="kpi-value odometer-value" data-odometer="{{ today_events|length }}">0</div>
+        <div class="kpi-meta">
+            {% if integrations.google_calendar.connected %}
+                Synced with Google Calendar
+            {% else %}
+                <a href="{{ url_for('settings') }}" style="color: var(--accent-text);">Connect Google Calendar</a> for live sync
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span class="kpi-label">Pending Tasks</span>
+            <span class="badge badge-neutral">{{ task_stats.high_priority_pending }} High</span>
+        </div>
+        <div class="kpi-value odometer-value" id="dash-kpi-pending" data-odometer="{{ task_stats.pending }}">0</div>
+        <div class="kpi-meta">
+            <span id="dash-kpi-completed-text">{{ task_stats.completed }}</span> completed
+            {% if task_stats.overdue > 0 %}
+                • <span style="color: var(--priority-high-text);">{{ task_stats.overdue }} overdue</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span class="kpi-label">Open Focus Time</span>
+            <span class="badge badge-connected">{{ free_slots|length }} Slots</span>
+        </div>
+        {% set total_free_mins = free_slots | sum(attribute='duration_minutes') %}
+        <div class="kpi-value odometer-value" data-odometer="{{ (total_free_mins // 60) }}" data-odometer-suffix="h {{ total_free_mins % 60 }}m">0h</div>
+        <div class="kpi-meta">Available within working hours ({{ user_prefs.workday_start }}–{{ user_prefs.workday_end }})</div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span class="kpi-label">Completion Rate</span>
+            {{ status_badge(integrations.llm.connected, label_connected='AI Ready', label_pending='AI Standby') }}
+        </div>
+        <div class="kpi-value odometer-value" id="dash-kpi-rate" data-odometer="{{ task_stats.completion_rate }}" data-odometer-suffix="%">0%</div>
+        <div class="kpi-meta">
+            {% if integrations.llm.connected %}
+                {{ integrations.llm.active_label }}
+            {% else %}
+                <a href="{{ url_for('settings') }}" style="color: var(--accent-text);">Configure AI model</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Bento Grid -->
+<section class="dashboard-grid">
+    <!-- Today's Schedule -->
+    <article class="card col-span-7">
+        <div class="card-header">
+            <div class="card-title-group">
+                <div class="card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="card-title">Today's Schedule</h2>
+                    <p class="card-subtitle">{{ today_str }} • Events &amp; available focus windows</p>
+                </div>
+            </div>
+            <a href="{{ url_for('calendar') }}" class="btn btn-ghost btn-sm">Open Calendar</a>
+        </div>
+
+        {% if today_events %}
+            <div class="agenda-list">
+                {% for ev in today_events %}
+                <div class="agenda-row">
+                    <span class="agenda-time">{{ ev.start_time }}–{{ ev.end_time }}</span>
+                    <div>
+                        <div class="agenda-title">{{ ev.title }}</div>
+                        {% if ev.location %}
+                        <div class="agenda-meta">{{ ev.location }}</div>
+                        {% endif %}
+                    </div>
+                    <span class="badge {% if ev.source == 'google' %}badge-ai{% else %}badge-neutral{% endif %}">
+                        {{ 'Google' if ev.source == 'google' else 'Local' }}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            {{ empty_state(
+                title='Your schedule is open today',
+                description='Add a time block in Calendar or connect Google Calendar in Settings to see meetings and events here.',
+                icon='calendar',
+                action_label='Open Calendar',
+                action_url=url_for('calendar'),
+                compact=True
+            ) }}
+        {% endif %}
+
+        {% if free_slots %}
+        <div style="margin-top: 14px;">
+            <div class="text-xs text-muted" style="margin-bottom: 6px; font-weight: 600;">OPEN FOCUS WINDOWS TODAY</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                {% for slot in free_slots[:4] %}
+                <a href="{{ url_for('calendar') }}" class="tap-pill-guide" title="Schedule a focus block">
+                    <span class="tap-pill-dot" aria-hidden="true"></span>
+                    <span>{{ slot.start_time }}–{{ slot.end_time }} ({{ slot.duration_minutes }}m)</span>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </article>
+
+    <!-- Focus Tasks (Interactive Checkmark Draw) -->
+    <article class="card col-span-5">
+        <div class="card-header">
+            <div class="card-title-group">
+                <div class="card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 11l3 3L22 4" />
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="card-title">Focus Tasks</h2>
+                    <p class="card-subtitle">Check off tasks directly or add a quick reminder</p>
+                </div>
+            </div>
+            <a href="{{ url_for('tasks') }}" class="btn btn-ghost btn-sm">All Tasks</a>
+        </div>
+
+        <form id="dash-quick-task-form" style="display: flex; gap: 8px; margin-bottom: 12px;">
+            <input
+                type="text"
+                id="dash-quick-task-input"
+                class="form-control"
+                placeholder="Quick add a task..."
+                maxlength="160"
+                required
+            />
+            <button type="submit" class="btn btn-primary btn-sm">Add</button>
+        </form>
+
+        <div class="dash-task-list" id="dash-task-list">
+            {% for task in active_tasks %}
+            <div class="dash-task-row" data-task-id="{{ task.id }}">
+                <div class="dash-task-left">
+                    <button
+                        type="button"
+                        class="check-circle-btn dash-check-btn"
+                        data-task-id="{{ task.id }}"
+                        aria-label="Complete {{ task.title }}"
+                        aria-pressed="false"
+                    >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline class="check-svg-path" points="20 6 9 17 4 12" />
+                        </svg>
+                    </button>
+                    <span class="dash-task-title">{{ task.title }}</span>
+                </div>
+                <span class="priority-tag priority-{{ task.priority }}">{{ task.priority|capitalize }}</span>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div id="dash-tasks-empty" {% if active_tasks %}hidden{% endif %}>
+            {{ empty_state(
+                title='All caught up',
+                description='Add a quick reminder above or ask DayPilot to extract tasks from your inbox.',
+                icon='tasks',
+                compact=True
+            ) }}
+        </div>
+    </article>
+
+    <!-- AI Copilot Card (Velocity Tilt + Carousel Depth) -->
+    <article class="card col-span-6 velocity-tilt-card">
+        <div class="card-header">
+            <div class="card-title-group">
+                <div class="card-icon ai-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="card-title">DayPilot Intelligence</h2>
+                    <p class="card-subtitle">Suggested daily workflows &amp; quick prompt</p>
+                </div>
+            </div>
+            {{ status_badge(integrations.llm.connected, label_connected='Live AI', label_pending='Not Configured') }}
+        </div>
+
+        <div class="depth-carousel" id="dash-ai-carousel">
+            <div class="depth-carousel-stage">
+                <div class="depth-card" data-depth="0">
+                    <div>
+                        <span class="badge badge-ai" style="margin-bottom: 8px;">Daily Plan</span>
+                        <h3 class="card-title" style="font-size: 0.94rem;">Organize my day around open slots</h3>
+                        <p class="text-xs text-muted" style="margin-top: 4px;">
+                            Let DayPilot match your pending tasks to today's available focus blocks and propose a balanced plan.
+                        </p>
+                    </div>
+                    <div>
+                        <a href="{{ url_for('assistant', prompt='Organize my day based on my schedule and tasks') }}" class="btn btn-secondary btn-sm">Run in Assistant →</a>
+                    </div>
+                </div>
+
+                <div class="depth-card" data-depth="1">
+                    <div>
+                        <span class="badge badge-ai" style="margin-bottom: 8px;">Deep Work</span>
+                        <h3 class="card-title" style="font-size: 0.94rem;">Find study or focus time</h3>
+                        <p class="text-xs text-muted" style="margin-top: 4px;">
+                            Analyze gaps between calendar meetings and propose a 60–90 minute uninterrupted focus block.
+                        </p>
+                    </div>
+                    <div>
+                        <a href="{{ url_for('assistant', prompt='Find free time today for focused deep work') }}" class="btn btn-secondary btn-sm">Find Focus Time →</a>
+                    </div>
+                </div>
+
+                <div class="depth-card" data-depth="2">
+                    <div>
+                        <span class="badge badge-ai" style="margin-bottom: 8px;">Priorities</span>
+                        <h3 class="card-title" style="font-size: 0.94rem;">Triage &amp; prioritize pending tasks</h3>
+                        <p class="text-xs text-muted" style="margin-top: 4px;">
+                            Review deadlines and importance across your task list to highlight what matters most today.
+                        </p>
+                    </div>
+                    <div>
+                        <a href="{{ url_for('assistant', prompt='Prioritize my pending tasks by urgency') }}" class="btn btn-secondary btn-sm">Prioritize Tasks →</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="depth-carousel-controls">
+                <span class="text-xs text-muted" data-carousel-indicator>1 / 3</span>
+                <div style="display: flex; gap: 6px;">
+                    <button type="button" class="btn btn-secondary btn-sm" data-carousel-prev aria-label="Previous workflow">‹</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-carousel-next aria-label="Next workflow">›</button>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <!-- Priority Inbox -->
+    <article class="card col-span-6">
+        <div class="card-header">
+            <div class="card-title-group">
+                <div class="card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="2" />
+                        <path d="M22 7l-10 6L2 7" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="card-title">Priority Inbox</h2>
+                    <p class="card-subtitle">Recent messages &amp; AI-extracted deadlines</p>
+                </div>
+            </div>
+            <a href="{{ url_for('emails') }}" class="btn btn-ghost btn-sm">Open Mail</a>
+        </div>
+
+        {% if important_emails %}
+            <div class="dash-email-list">
+                {% for em in important_emails %}
+                <a href="{{ url_for('emails') }}" class="email-row">
+                    <div class="email-row-top">
+                        <span class="email-sender">{{ em.sender }}</span>
+                        <span class="email-date">{{ em.received_at }}</span>
+                    </div>
+                    <div class="email-subject">{{ em.subject }}</div>
+                    <div class="email-snippet">{{ em.ai_summary or em.snippet }}</div>
+                </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            {{ empty_state(
+                title='Gmail not connected',
+                description='Connect Gmail via Google OAuth in Settings to summarize important threads and extract action items.',
+                icon='mail',
+                action_label='Connect Gmail' if integrations.gmail.configured else 'Configure Google OAuth',
+                action_url=url_for('auth_google_start') if integrations.gmail.configured else url_for('settings'),
+                compact=True
+            ) }}
+        {% endif %}
+    </article>
+
+    <!-- Daily Productivity Overview -->
+    <article class="card col-span-12">
+        <div class="card-header">
+            <div class="card-title-group">
+                <div class="card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="card-title">Productivity Pulse</h2>
+                    <p class="card-subtitle">Live progress across tasks, schedule, and inbox</p>
+                </div>
+            </div>
+            <span class="badge badge-neutral" id="dash-pulse-badge">
+                {{ task_stats.completed }} of {{ task_stats.total }} tasks done
+            </span>
+        </div>
+
+        <div class="productivity-layout">
+            <div
+                class="progress-ring-box"
+                id="dash-progress-ring"
+                aria-label="Daily completion rate {{ task_stats.completion_rate }} percent"
+                style="background: conic-gradient(var(--accent) {{ task_stats.completion_rate * 3.6 }}deg, var(--bg-input) 0deg);"
+            >
+                <div class="progress-ring-inner">
+                    <span class="progress-ring-value" id="dash-ring-value">{{ task_stats.completion_rate }}%</span>
+                    <span class="progress-ring-label">Completed</span>
+                </div>
+            </div>
+
+            <div class="productivity-metrics">
+                <div class="metric-bar-row">
+                    <div class="metric-bar-header">
+                        <span>Task Completion</span>
+                        <span class="text-muted tabular-nums" id="dash-bar-tasks-label">{{ task_stats.completed }} / {{ task_stats.total }}</span>
+                    </div>
+                    <div class="metric-bar-track">
+                        <div class="metric-bar-fill" id="dash-bar-tasks" style="width: {{ task_stats.completion_rate }}%;"></div>
+                    </div>
+                </div>
+
+                <div class="metric-bar-row">
+                    <div class="metric-bar-header">
+                        <span>Calendar Sync</span>
+                        <span class="text-muted">{{ today_events|length }} events today</span>
+                    </div>
+                    <div class="metric-bar-track">
+                        <div class="metric-bar-fill" style="width: {{ 100 if integrations.google_calendar.connected else (35 if today_events else 0) }}%;"></div>
+                    </div>
+                </div>
+
+                <div class="metric-bar-row">
+                    <div class="metric-bar-header">
+                        <span>Inbox Sync</span>
+                        <span class="text-muted">{{ important_emails|length }} cached messages</span>
+                    </div>
+                    <div class="metric-bar-track">
+                        <div class="metric-bar-fill" style="width: {{ 100 if integrations.gmail.connected else 0 }}%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </article>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

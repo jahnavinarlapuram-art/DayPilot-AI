@@ -1,0 +1,185 @@
+/* ==========================================================================
+   DayPilot AI - Design System Variables
+   Dark navy & charcoal surfaces with purple & soft lavender accents.
+   ========================================================================== */
+
+:root {
+    /* Core Dark Surfaces */
+    --bg-app: #090d16;
+    --bg-sidebar: #0e1320;
+    --bg-surface: #131929;
+    --bg-surface-elevated: #182034;
+    --bg-surface-hover: #1e2740;
+    --bg-input: #0d121f;
+
+    /* Borders & Dividers */
+    --border-subtle: rgba(148, 163, 184, 0.12);
+    --border-medium: rgba(167, 139, 250, 0.24);
+    --border-strong: rgba(167, 139, 250, 0.45);
+
+    /* Text Hierarchy */
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #8b9bb4;
+    --text-faint: #64748b;
+
+    /* Purple & Soft Lavender Accents */
+    --accent-purple: #7c3aed;
+    --accent-purple-bright: #8b5cf6;
+    --accent-lavender: #a78bfa;
+    --accent-lavender-soft: #c4b5fd;
+    --accent-gradient: linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%);
+    --accent-gradient-soft: linear-gradient(135deg, rgba(124, 58, 237, 0.18) 0%, rgba(167, 139, 250, 0.1) 100%);
+
+    /* Semantic Status Colors */
+    --status-connected-bg: rgba(16, 185, 129, 0.12);
+    --status-connected-text: #34d399;
+    --status-connected-border: rgba(52, 211, 153, 0.28);
+
+    --status-pending-bg: rgba(167, 139, 250, 0.12);
+    --status-pending-text: #c4b5fd;
+    --status-pending-border: rgba(167, 139, 250, 0.25);
+
+    --priority-high-bg: rgba(244, 63, 94, 0.14);
+    --priority-high-text: #fb7185;
+    --priority-medium-bg: rgba(245, 158, 11, 0.14);
+    --priority-medium-text: #fbbf24;
+    --priority-low-bg: rgba(56, 189, 248, 0.14);
+    --priority-low-text: #38bdf8;
+
+    /* Shadows & Glows */
+    --shadow-card: 0 8px 28px -8px rgba(2, 6, 23, 0.65);
+    --shadow-elevated: 0 16px 40px -12px rgba(2, 6, 23, 0.8);
+    --glow-accent: 0 8px 24px -6px rgba(124, 58, 237, 0.42);
+
+    /* Radii */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --radius-pill: 9999px;
+
+    /* Layout & Transitions */
+    --sidebar-width: 264px;
+    --header-height: 68px;
+    --transition-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    --transition-smooth: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Typography */
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+[data-theme="light"] {
+    --bg-app: #f8fafc;
+    --bg-sidebar: #f1f5f9;
+    --bg-surface: #ffffff;
+    --bg-surface-elevated: #ffffff;
+    --bg-surface-hover: #f1f5f9;
+    --bg-input: #ffffff;
+    --border-subtle: rgba(15, 23, 42, 0.1);
+    --border-medium: rgba(124, 58, 237, 0.25);
+    --border-strong: rgba(124, 58, 237, 0.5);
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+    --text-faint: #94a3b8;
+}
+
+[data-theme="light"] .gradient-text {
+    -webkit-text-fill-color: var(--text-primary) !important;
+    background: none !important;
+    color: var(--text-primary) !important;
+}
+[data-theme="light"] body,
+[data-theme="light"] .gradient-text {
+    -webkit-text-fill-color: var(--text-primary) !important;
+    background: none !important;
+    color: var(--text-primary) !important;
+}
+[data-theme="light"] body,
+[data-theme="light"] .page-header,
+[data-theme="light"] .app-shell,
+[data-theme="light"] .main-content {
+    background: var(--bg-app) !important;
+}
+[data-theme="light"] .empty-state,
+[data-theme="light"] .card,
+[data-theme="light"] .card-title,
+[data-theme="light"] .page-heading,
+[data-theme="light"] .form-label,
+[data-theme="light"] .kpi-label,
+[data-theme="light"] .kpi-value {
+    color: var(--text-primary) !important;
+}
+[data-theme="light"] .muted,
+[data-theme="light"] .card-subtitle,
+[data-theme="light"] .page-subtitle {
+    color: var(--text-muted) !important;
+}
+[data-theme="light"] .gradient-text {
+    -webkit-text-fill-color: var(--text-primary) !important;
+    background: none !important;
+    color: var(--text-primary) !important;
+}
+[data-theme="light"] body,
+[data-theme="light"] .page-header,
+[data-theme="light"] .app-shell,
+[data-theme="light"] .main-content {
+    background: var(--bg-app) !important;
+}
+[data-theme="light"] .empty-state,
+[data-theme="light"] .card,
+[data-theme="light"] .dashboard-grid .card,
+[data-theme="light"] .kpi-card,
+[data-theme="light"] .sidebar,
+[data-theme="light"] .top-header {
+    background: var(--bg-surface) !important;
+    border-color: var(--border-subtle) !important;
+}
+[data-theme="light"] header,
+[data-theme="light"] .topbar,
+[data-theme="light"] .top-header {
+    background: var(--bg-surface) !important;
+    color: var(--text-primary) !important;
+}
+[data-theme="light"] header *,
+[data-theme="light"] .topbar *,
+[data-theme="light"] .top-header * {
+    color: var(--text-primary) !important;
+}
+[data-theme="light"] .settings-nav,
+[data-theme="light"] .settings-nav-item,
+[data-theme="light"] .settings-panel,
+[data-theme="light"] .settings-row,
+[data-theme="light"] .time-slot-row,
+[data-theme="light"] .time-slot-label,
+[data-theme="light"] .time-slot-content,
+[data-theme="light"] .week-time-cell,
+[data-theme="light"] .week-slot-cell,
+[data-theme="light"] .month-day-cell {
+    background: #ffffff !important;
+    border-color: rgba(15, 23, 42, 0.1) !important;
+    color: #0f172a !important;
+}
+[data-theme="light"] .main-content p,
+[data-theme="light"] .main-content span,
+[data-theme="light"] .main-content h1,
+[data-theme="light"] .main-content h2,
+[data-theme="light"] .main-content h3,
+[data-theme="light"] .main-content strong,
+[data-theme="light"] .main-content label {
+    color: var(--text-primary) !important;
+}
+.card-icon {
+    background: rgba(139, 92, 246, 0.16) !important;
+    color: #8b5cf6 !important;
+    box-shadow: 0 0 14px rgba(139, 92, 246, 0.28) !important;
+    border-radius: 10px !important;
+}
+[data-theme="light"] input,
+[data-theme="light"] select,
+[data-theme="light"] textarea {
+    background: var(--bg-input) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-subtle) !important;
+}

@@ -1,0 +1,381 @@
+{% extends "base.html" %}
+{% from "components/empty_state.html" import empty_state %}
+{% from "components/status_badge.html" import status_badge %}
+
+{% block title %}Emails{% endblock %}
+{% block page_label %}Emails{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1 class="page-heading gradient-text">Emails</h1>
+        <p class="page-subtitle">
+            Review important messages, AI-generated email summaries, and detected deadlines in one place.
+        </p>
+    </div>
+
+</section>
+
+<section class="kpi-grid" style="margin-bottom:18px;gap:14px;">
+    <article class="kpi-card" style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(139,92,246,0.08);border:none;border-radius:14px;">
+        <span class="kpi-label" style="font-size:13px;font-weight:600;color:#c4b5fd;">Total Emails</span>
+        <span class="kpi-value" id="kpi-total-emails" style="font-size:1.5rem;font-weight:800;color:#fff;background:rgba(139,92,246,0.28);padding:4px 12px;border-radius:999px;">0</span>
+    </article>
+    <article class="kpi-card" style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(244,63,94,0.08);border:none;border-radius:14px;">
+        <span class="kpi-label" style="font-size:13px;font-weight:600;color:#fda4af;">Important Emails</span>
+        <span class="kpi-value" id="kpi-important-emails" style="font-size:1.5rem;font-weight:800;color:#fff;background:rgba(244,63,94,0.28);padding:4px 12px;border-radius:999px;">0</span>
+    </article>
+    <article class="kpi-card" style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(59,130,246,0.08);border:none;border-radius:14px;">
+        <span class="kpi-label" style="font-size:13px;font-weight:600;color:#93c5fd;">Unread Emails</span>
+        <span class="kpi-value" id="kpi-unread-emails" style="font-size:1.5rem;font-weight:800;color:#fff;background:rgba(59,130,246,0.28);padding:4px 12px;border-radius:999px;">0</span>
+    </article>
+    <article class="kpi-card" style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(16,185,129,0.08);border:none;border-radius:14px;">
+        <span class="kpi-label" style="font-size:13px;font-weight:600;color:#6ee7b7;">Upcoming Deadlines</span>
+        <span class="kpi-value" id="kpi-deadlines-count" style="font-size:1.5rem;font-weight:800;color:#fff;background:rgba(16,185,129,0.28);padding:4px 12px;border-radius:999px;">0</span>
+    </article>
+</section>
+
+<article class="card" id="ai-briefing-card" style="margin-bottom:18px;border:none;">
+    <div class="card-header">
+        <div class="card-title-group">
+            <div>
+                <h2 class="card-title">✨ AI Daily Email Briefing</h2>
+                <p class="card-subtitle">Live Gemini insights from your connected inbox</p>
+            </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="refresh-briefing-btn">Refresh Briefing</button>
+    </div>
+    <div id="ai-briefing-body" style="font-size:13px;opacity:0.85;">Analyzing your inbox...</div>
+</article>
+
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+    <input type="text" id="email-search-input" placeholder="Search emails..." style="flex:1;min-width:200px;background:var(--bg-input,#0d121f);color:var(--text-primary,#f8fafc);border:1px solid var(--border-subtle,rgba(148,163,184,0.18));border-radius:8px;padding:8px 12px;font-size:13px;" />
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary btn-sm email-filter-btn" data-filter="all">All</button>
+        <button type="button" class="btn btn-ghost btn-sm email-filter-btn" data-filter="important">Important</button>
+        <button type="button" class="btn btn-ghost btn-sm email-filter-btn" data-filter="unread">Unread</button>
+        <button type="button" class="btn btn-ghost btn-sm email-filter-btn" data-filter="reply">Needs Reply</button>
+    </div>
+</div>
+
+<section class="emails-grid">
+    <!-- Important Emails -->
+    <article class="card col-span-7">
+        <div class="card-header">
+            <div class="card-title-group">
+                <div class="card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="2" />
+                        <path d="M22 7l-10 6L2 7" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="card-title">Email Inbox</h2>
+                    <p class="card-subtitle">Recent messages synced from your Gmail account</p>
+                </div>
+            </div>
+            <span class="badge badge-neutral">0 Messages</span>
+        </div>
+
+        {{ empty_state(
+            title='No important emails loaded',
+            description='Once Gmail is connected, high-priority threads and sender details will appear here without clutter.',
+            icon='mail'
+        ) }}
+    </article>
+
+    <!-- Detected Deadlines -->
+    <article class="card col-span-5">
+        <div class="card-header">
+            <div class="card-title-group">
+                <div class="card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="card-title">Detected Deadlines</h2>
+                    <p class="card-subtitle">Dates and action items extracted from emails</p>
+                </div>
+            </div>
+            <span class="badge badge-neutral">0 Deadlines</span>
+        </div>
+
+        {{ empty_state(
+            title='No deadlines detected',
+            description='DayPilot AI will extract due dates, reply requests, and deliverables from incoming emails once Gmail and Gemini are connected.',
+            icon='sparkles'
+        ) }}
+    </article>
+
+    <!-- Email Summaries -->
+    <article class="card col-span-12">
+        <div class="card-header">
+            <div class="card-title-group">
+                <div class="card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="16" y1="13" x2="8" y2="13" />
+                        <line x1="16" y1="17" x2="8" y2="17" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="card-title">Email Summaries</h2>
+                    <p class="card-subtitle">Concise digests of long threads and daily inbox activity</p>
+                </div>
+            </div>
+            <span class="badge badge-neutral">0 Summaries</span>
+        </div>
+
+        {{ empty_state(
+            title='No email summaries available yet',
+            description='After connecting Gmail and Gemini, you will see concise summaries and quick follow-up suggestions here.',
+            icon='mail'
+        ) }}
+    </article>
+</section>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    const firstCard = document.querySelector(".card.col-span-7");
+    if (!firstCard) return;
+    try {
+        const resp = await fetch("/api/emails");
+        const data = await resp.json();
+        const emails = Array.isArray(data.emails) ? data.emails : [];
+        const totalEl = document.getElementById("kpi-total-emails");
+        const impEl = document.getElementById("kpi-important-emails");
+        const unreadEl = document.getElementById("kpi-unread-emails");
+        const dlEl = document.getElementById("kpi-deadlines-count");
+        const isImportant = (e) => Boolean(e.important) || /\b(urgent|asap|action required|deadline|important)\b/i.test((e.subject || "") + " " + (e.snippet || ""));
+        const isUnread = (e) => e.unread === true;
+        const needsReply = (e) => /\b(reply|respond|please confirm|let me know|rsvp)\b|\?/i.test((e.subject || "") + " " + (e.snippet || ""));
+        if (totalEl) totalEl.textContent = String(emails.length);
+        if (impEl) impEl.textContent = String(emails.filter(isImportant).length);
+        if (unreadEl) unreadEl.textContent = String(emails.filter(isUnread).length);
+
+        const searchInput = document.getElementById("email-search-input");
+        const filterBtns = document.querySelectorAll(".email-filter-btn");
+        let activeFilter = "all";
+
+        const renderEmailList = () => {
+            const q = (searchInput?.value || "").trim().toLowerCase();
+            const existing = firstCard.querySelector(".email-list");
+            if (existing) existing.remove();
+            const filtered = emails.filter((em) => {
+                const text = `${em.subject || ""} ${em.sender || ""} ${em.snippet || ""}`.toLowerCase();
+                if (q && !text.includes(q)) return false;
+                if (activeFilter === "important") return isImportant(em);
+                if (activeFilter === "unread") return isUnread(em);
+                if (activeFilter === "reply") return needsReply(em);
+                return true;
+            });
+            const list = document.createElement("div");
+            list.className = "email-list";
+            list.style.display = "flex";
+            list.style.flexDirection = "column";
+            list.style.gap = "8px";
+            list.style.maxHeight = "420px";
+            list.style.overflowY = "auto";
+            list.style.paddingRight = "4px";
+            if (filtered.length === 0) {
+                const emptyMsg = document.createElement("div");
+                emptyMsg.style.padding = "20px";
+                emptyMsg.style.textAlign = "center";
+                emptyMsg.style.opacity = "0.7";
+                emptyMsg.textContent = activeFilter === "important" ? "No important emails right now." : "No matching emails.";
+                list.appendChild(emptyMsg);
+            }
+            const EMAIL_COLORS = [
+                { bg: "rgba(139, 92, 246, 0.18)", text: "#c4b5fd", border: "#8b5cf6" },
+                { bg: "rgba(16, 185, 129, 0.16)", text: "#6ee7b7", border: "#10b981" },
+                { bg: "rgba(59, 130, 246, 0.18)", text: "#93c5fd", border: "#3b82f6" },
+                { bg: "rgba(245, 158, 11, 0.16)", text: "#fcd34d", border: "#f59e0b" },
+                { bg: "rgba(244, 63, 94, 0.16)", text: "#fda4af", border: "#f43f5e" },
+                { bg: "rgba(6, 182, 212, 0.16)", text: "#67e8f9", border: "#06b6d4" },
+            ];
+            filtered.forEach((em, idx) => {
+                const col = EMAIL_COLORS[idx % EMAIL_COLORS.length];
+                const item = document.createElement("div");
+                item.style.padding = "10px 12px";
+                item.style.borderRadius = "10px";
+                item.style.background = col.bg.replace(/0\.\d+\)/, "0.08)");
+                item.style.cursor = "pointer";
+                item.style.transition = "background 150ms ease";
+                const initials = (em.sender || "?").replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase() || "EM";
+                const isUrgent = /urgent|asap|deadline/i.test((em.subject || "") + " " + (em.snippet || ""));
+                const prioLabel = isUrgent ? "Urgent" : "Normal";
+                const prioColor = isUrgent ? "#f87171" : col.text;
+                item.innerHTML = `
+                    <div style="display:flex;gap:10px;align-items:flex-start;">
+                        <div style="width:34px;height:34px;border-radius:50%;background:${col.bg};color:${col.text};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;margin-top:2px;">${initials}</div>
+                        <div style="min-width:0;flex:1;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                                <span style="font-size:12px;font-weight:600;color:var(--text-secondary,#cbd5e1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${em.sender || "Unknown"}</span>
+                                <span style="font-size:11px;opacity:0.65;flex-shrink:0;">${(em.received_at || "").slice(0, 16)}</span>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:6px;margin:2px 0;">
+                                <span style="font-weight:700;font-size:13px;color:${col.text};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${em.subject || "(No Subject)"}</span>
+                                <span style="font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(139,92,246,0.16);color:${prioColor};flex-shrink:0;">${prioLabel}</span>
+                            </div>
+                            <div style="font-size:12px;opacity:0.75;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4;">${em.snippet || ""}</div>
+                        </div>
+                    </div>`;
+                item.addEventListener("click", async () => {
+                    list.querySelectorAll(":scope > div").forEach((el) => (el.style.background = "transparent"));
+                    item.style.background = "rgba(139,92,246,0.12)";
+                    const summaryCard = document.querySelectorAll(".card.col-span-12")[0];
+                    if (!summaryCard) return;
+                    const emptyS = summaryCard.querySelector(".empty-state");
+                    if (emptyS) emptyS.remove();
+                    let box = summaryCard.querySelector("#email-ai-summary");
+                    if (!box) {
+                        box = document.createElement("div");
+                        box.id = "email-ai-summary";
+                        box.style.whiteSpace = "pre-wrap";
+                        box.style.padding = "12px";
+                        box.style.lineHeight = "1.6";
+                        summaryCard.appendChild(box);
+                    }
+                    box.innerHTML = `<div style="font-weight:700;font-size:15px;margin-bottom:4px;">${em.subject || "(No Subject)"}</div><div style="font-size:12px;opacity:0.75;margin-bottom:10px;">From: ${em.sender || ""} · ${em.received_at || ""}</div><div style="margin-bottom:12px;">${em.snippet || ""}</div><div id="ai-sum-text" style="padding:10px;border-radius:8px;background:rgba(139,92,246,0.1);font-size:13px;">Summarizing with Gemini...</div>`;
+                    const r = await fetch("/api/emails/summarize", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(em),
+                    });
+                    const d = await r.json();
+                    const sumEl = box.querySelector("#ai-sum-text");
+                    if (sumEl) sumEl.textContent = r.ok ? d.summary : (d.error || "Could not summarize.");
+                });
+                list.appendChild(item);
+            });
+            firstCard.appendChild(list);
+        };
+
+        searchInput?.addEventListener("input", renderEmailList);
+        filterBtns.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                activeFilter = btn.getAttribute("data-filter") || "all";
+                filterBtns.forEach((b) => b.className = b === btn ? "btn btn-primary btn-sm email-filter-btn" : "btn btn-ghost btn-sm email-filter-btn");
+                renderEmailList();
+            });
+        });
+
+        if (emails.length > 0) {
+            const empty = firstCard.querySelector(".empty-state");
+            if (empty) empty.remove();
+            renderEmailList();
+
+            const deadlinesCard = document.querySelector(".card.col-span-5");
+            const summaryCard = document.querySelectorAll(".card.col-span-12")[0];
+            const briefingBody = document.getElementById("ai-briefing-body");
+            const runAnalysis = async () => {
+                if (briefingBody) briefingBody.textContent = "Analyzing your inbox with Gemini...";
+                try {
+                    const aResp = await fetch("/api/emails/analyze", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ emails }),
+                    });
+                    const aData = await aResp.json();
+                    if (aResp.ok) {
+                        const deadlines = Array.isArray(aData.deadlines) ? aData.deadlines : [];
+                        const summaries = Array.isArray(aData.summaries) ? aData.summaries : [];
+                        if (dlEl) dlEl.textContent = String(deadlines.length);
+                        if (briefingBody) {
+                            briefingBody.textContent = summaries.length > 0
+                                ? summaries.map((s) => `• ${s.subject}: ${s.summary}`).join("\n")
+                                : "No urgent items detected in your latest emails.";
+                            briefingBody.style.whiteSpace = "pre-wrap";
+                        }
+                        if (deadlinesCard && deadlines.length > 0) {
+                            const emptyD = deadlinesCard.querySelector(".empty-state");
+                            if (emptyD) emptyD.remove();
+                            const badgeD = deadlinesCard.querySelector(".badge");
+                            if (badgeD) badgeD.textContent = `${deadlines.length} Deadlines`;
+                            const oldD = deadlinesCard.querySelector(".deadlines-list");
+                            if (oldD) oldD.remove();
+                            const dList = document.createElement("div");
+                            dList.className = "deadlines-list";
+                            dList.style.display = "flex";
+                            dList.style.flexDirection = "column";
+                            dList.style.gap = "8px";
+                            deadlines.forEach((d) => {
+                                const row = document.createElement("div");
+                                row.style.padding = "10px 4px";
+                                row.style.borderBottom = "1px solid rgba(148,163,184,0.1)";
+                                row.innerHTML = `<div style="font-weight:600;">${d.title || "Deadline"}</div><div style="font-size:12px;opacity:0.75;margin-bottom:6px;">Due: ${d.due || "Deadline not specified"} · ${d.source_subject || ""}</div>`;
+                                const btns = document.createElement("div");
+                                btns.style.display = "flex";
+                                btns.style.gap = "6px";
+                                const tBtn = document.createElement("button");
+                                tBtn.className = "btn btn-secondary btn-sm";
+                                tBtn.textContent = "Add to Tasks";
+                                tBtn.addEventListener("click", async () => {
+                                    if (!confirm(`Add "${d.title}" to My Tasks?`)) return;
+                                    await fetch("/api/tasks", {
+                                        method: "POST",
+                                        headers: { "Content-Type": "application/json" },
+                                        body: JSON.stringify({ title: d.title || "Email Deadline", priority: "high" }),
+                                    });
+                                    tBtn.textContent = "Added ✓";
+                                    tBtn.disabled = true;
+                                });
+                                btns.appendChild(tBtn);
+                                row.appendChild(btns);
+                                dList.appendChild(row);
+                            });
+                            deadlinesCard.appendChild(dList);
+                        }
+                        if (summaryCard && summaries.length > 0) {
+                            const emptyS = summaryCard.querySelector(".empty-state");
+                            if (emptyS) emptyS.remove();
+                            const badgeS = summaryCard.querySelector(".badge");
+                            if (badgeS) badgeS.textContent = `${summaries.length} Summaries`;
+                            const oldS = summaryCard.querySelector(".summaries-list");
+                            if (oldS) oldS.remove();
+                            const sList = document.createElement("div");
+                            sList.className = "summaries-list";
+                            sList.style.display = "flex";
+                            sList.style.flexDirection = "column";
+                            sList.style.gap = "8px";
+                            summaries.forEach((s) => {
+                                const row = document.createElement("div");
+                                row.style.padding = "10px 4px";
+                                row.style.borderBottom = "1px solid rgba(148,163,184,0.1)";
+                                row.innerHTML = `<div style="font-weight:600;">${s.subject || ""}</div><div style="font-size:13px;">${s.summary || ""}</div>`;
+                                sList.appendChild(row);
+                            });
+                            summaryCard.appendChild(sList);
+                        }
+                    }
+                } catch {}
+            };
+            document.getElementById("refresh-briefing-btn")?.addEventListener("click", runAnalysis);
+            await runAnalysis();
+        } else if (data.gmail_error) {
+            const empty = firstCard.querySelector(".empty-state");
+            if (empty) {
+                const err = document.createElement("p");
+                err.style.color = "var(--danger, #ef4444)";
+                err.style.fontSize = "13px";
+                err.style.marginTop = "10px";
+                err.textContent = data.gmail_error;
+                empty.appendChild(err);
+            }
+        } else if (!data.google_connected) {
+            const empty = firstCard.querySelector(".empty-state");
+            if (empty) {
+                const btn = document.createElement("a");
+                btn.href = "/auth/google";
+                btn.className = "btn btn-primary btn-sm";
+                btn.textContent = "Connect Gmail";
+                btn.style.marginTop = "12px";
+                empty.appendChild(btn);
+            }
+        }
+    } catch {}
+});
+</script>
+{% endblock %}

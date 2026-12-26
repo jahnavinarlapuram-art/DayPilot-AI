@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+
+{% block title %}Settings | DayPilot AI{% endblock %}
+{% block page_label %}Settings{% endblock %}
+
+{% block content %}
+<style>
+:root:not([data-theme="light"]) .settings-grid .card,
+:root:not([data-theme="light"]) .card.settings-card {
+    background: linear-gradient(145deg, rgba(24, 32, 52, 0.92), rgba(13, 18, 31, 0.96));
+}
+.settings-grid .card, .card.settings-card {
+    border-top: 2px solid rgba(139, 92, 246, 0.45);
+    border-radius: 14px;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.settings-grid .card:hover, .card.settings-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(139, 92, 246, 0.14);
+}
+[data-theme="light"] .card-title,
+[data-theme="light"] .settings-row strong,
+[data-theme="light"] .form-label,
+[data-theme="light"] .page-heading {
+    color: var(--text-primary, #0f172a) !important;
+}
+[data-theme="light"] .muted,
+[data-theme="light"] .card-subtitle {
+    color: var(--text-muted, #64748b) !important;
+}
+.settings-nav-item, .settings-nav-btn {
+    border-radius: 10px !important;
+    transition: all 160ms ease !important;
+}
+.settings-nav-item.active, .settings-nav-btn.active {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(99, 102, 241, 0.16)) !important;
+    border-left: 3px solid #8b5cf6 !important;
+}
+.profile-avatar {
+    background: linear-gradient(135deg, #8b5cf6, #3b82f6) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 16px rgba(139, 92, 246, 0.38) !important;
+}
+</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}">
+
+<section class="page-header">
+    <div>
+        <h1 class="page-heading">Settings</h1>
+        <p class="page-subheading">Manage your profile, credentials, privacy, security, and preferences.</p>
+    </div>
+</section>
+
+<div id="settings-toast" class="settings-toast" role="alert"></div>
+
+<div class="settings-shell">
+    <!-- Left-side Settings Navigation -->
+    <nav class="settings-nav" aria-label="Settings sections">
+        <button type="button" class="settings-nav-btn active" data-section="profile">Profile</button>
+        <button type="button" class="settings-nav-btn" data-section="account">Account &amp; Credentials</button>
+        <button type="button" class="settings-nav-btn" data-section="privacy">Privacy</button>
+        <button type="button" class="settings-nav-btn" data-section="security">Security</button>
+        <button type="button" class="settings-nav-btn" data-section="preferences">Preferences</button>
+        <div class="settings-nav-divider"></div>
+        <a href="{{ url_for('logout') }}" id="settings-logout-btn" class="settings-nav-btn danger" style="text-decoration: none;">
+            Log Out
+        </a>
+    </nav>
+
+    <!-- Right-side Content Panels -->
+    <div>
+        <!-- 1. Profile -->
+        <section id="section-profile" class="settings-panel active">
+            <article class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Profile Settings</h2>
+                </div>
+
+                {% if user_profile %}
+                <div class="profile-avatar-row">
+                    <div class="profile-avatar">{{ user_profile.name[0] | upper }}</div>
+                    <div>
+                        <strong style="font-size: 1.05rem;">{{ user_profile.name }}</strong>
+                        <p class="muted" style="font-size: 0.85rem;">Account created: {{ user_profile.created_at }}</p>
+                    </div>
+                </div>
+
+                <form id="profile-form">
+                    <div class="settings-form-grid">
+                        <div class="settings-field">
+                            <label for="prof-name">Full Name</label>
+                            <input type="text" id="prof-name" name="name" value="{{ user_profile.name }}" disabled required>
+                        </div>
+                        <div class="settings-field">
+                            <label for="prof-email">Email Address</label>
+                            <input type="email" id="prof-email" name="email" value="{{ user_profile.email }}" disabled required>
+                        </div>
+                        <div class="settings-field">
+                            <label for="prof-phone">Phone Number</label>
+                            <input type="tel" id="prof-phone" name="phone" value="{{ user_profile.phone or '' }}" placeholder="+91 98765 43210" disabled>
+                        </div>
+                    </div>
+                    <div class="settings-actions">
+                        <button type="button" id="edit-profile-btn" class="btn btn-primary btn-sm">Edit Profile</button>
+                        <button type="submit" id="save-profile-btn" class="btn btn-primary btn-sm" style="display: none;">Save Changes</button>
+                        <button type="button" id="cancel-profile-btn" class="btn btn-secondary btn-sm" style="display: none;">Cancel</button>
+                    </div>
+                </form>
+                {% else %}
+                <p class="muted" style="margin-bottom: 14px;">Sign in to view and edit your personal profile.</p>
+                <div style="display: flex; gap: 10px;">
+                    <a href="{{ url_for('login') }}" class="btn btn-primary btn-sm">Sign In</a>
+                    <a href="{{ url_for('register') }}" class="btn btn-secondary btn-sm">Sign Up</a>
+                </div>
+                {% endif %}
+            </article>
+        </section>
+
+        <!-- 2. Account & Credentials -->
+        <section id="section-account" class="settings-panel">
+            <article class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Change Password</h2>
+                </div>
+                {% if user_profile %}
+                <form id="password-form">
+                    <div class="settings-form-grid">
+                        <div class="settings-field full">
+                            <label for="current-password">Current Password</label>
+                            <div class="password-input-wrap">
+                                <input type="password" id="current-password" name="current_password" required>
+                                <button type="button" class="toggle-pw-btn" data-target="current-password">Show</button>
+                            </div>
+                        </div>
+                        <div class="settings-field">
+                            <label for="new-password">New Password</label>
+                            <div class="password-input-wrap">
+                                <input type="password" id="new-password" name="new_password" minlength="6" required>
+                                <button type="button" class="toggle-pw-btn" data-target="new-password">Show</button>
+                            </div>
+                            <div class="pw-strength-bar"><div id="pw-strength-fill" class="pw-strength-fill"></div></div>
+                            <small id="pw-strength-text" class="muted"></small>
+                        </div>
+                        <div class="settings-field">
+                            <label for="confirm-password">Confirm New Password</label>
+                            <div class="password-input-wrap">
+                                <input type="password" id="confirm-password" name="confirm_password" minlength="6" required>
+                                <button type="button" class="toggle-pw-btn" data-target="confirm-password">Show</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="settings-actions">
+                        <button type="submit" id="save-pw-btn" class="btn btn-primary btn-sm">Update Password</button>
+                    </div>
+                </form>
+                {% else %}
+                <form id="password-form-guest" onsubmit="event.preventDefault(); alert('Please sign in first to update your password.');" style="display:flex;flex-direction:column;gap:10px;max-width:420px;">
+                    <input type="password" placeholder="Current Password" style="padding:9px 12px;border-radius:8px;border:1px solid var(--border-subtle,rgba(148,163,184,0.2));" required />
+                    <input type="password" placeholder="New Password (min 6 chars)" minlength="6" style="padding:9px 12px;border-radius:8px;border:1px solid var(--border-subtle,rgba(148,163,184,0.2));" required />
+                    <input type="password" placeholder="Confirm New Password" minlength="6" style="padding:9px 12px;border-radius:8px;border:1px solid var(--border-subtle,rgba(148,163,184,0.2));" required />
+                    <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-start;">Update Password</button>
+                </form>
+                {% endif %}
+            </article>
+
+            <article class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Connected Accounts</h2>
+                </div>
+                <div class="settings-row">
+                    <div>
+                        <strong>Google Calendar</strong>
+                        <p class="muted" style="font-size: 0.85rem;">
+                            {% if google_connected %}Connected{% else %}Not connected{% endif %}
+                        </p>
+                    </div>
+                    {% if google_connected %}
+                    <form method="POST" action="{{ url_for('auth_google_disconnect') }}">
+                        <button type="submit" class="btn btn-secondary btn-sm">Disconnect</button>
+                    </form>
+                    {% else %}
+                    <a href="{{ url_for('auth_google') }}" class="btn btn-secondary btn-sm">Connect Google</a>
+                    {% endif %}
+                </div>
+            </article>
+        </section>
+
+        <!-- 3. Privacy -->
+        <section id="section-privacy" class="settings-panel">
+            <article class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Privacy Controls</h2>
+                </div>
+                <div class="settings-form-grid">
+                    <div class="settings-field">
+                        <label for="priv-visibility">Profile Visibility</label>
+                        <select id="priv-visibility">
+                            <option value="private" {% if user_prefs.profile_visibility == 'private' %}selected{% endif %}>Private (Only me)</option>
+                            <option value="team" {% if user_prefs.profile_visibility == 'team' %}selected{% endif %}>Workspace</option>
+                            <option value="public" {% if user_prefs.profile_visibility == 'public' %}selected{% endif %}>Public</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="settings-row" style="margin-top: 12px;">
+                    <div>
+                        <strong>Product Improvement Data</strong>
+                        <p class="muted" style="font-size: 0.85rem;">Allow local usage analytics to improve your experience.</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="priv-data-collection" {% if user_prefs.data_collection %}checked{% endif %}>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="settings-actions">
+                    <button type="button" id="save-privacy-btn" class="btn btn-primary btn-sm">Save Privacy Settings</button>
+                </div>
+            </article>
+
+            <article class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Data &amp; Chat History</h2>
+                </div>
+                <div class="settings-row">
+                    <div>
+                        <strong>Clear AI Chat History</strong>
+                        <p class="muted" style="font-size: 0.85rem;">Permanently delete all stored DayPilot AI messages.</p>
+                    </div>
+                    <button type="button" id="clear-chat-btn" class="btn btn-secondary btn-sm">Clear Chat History</button>
+                </div>
+                <div class="settings-row">
+                    <div>
+                        <strong>Download Personal Data</strong>
+                        <p class="muted" style="font-size: 0.85rem;">Export your profile, tasks, events, and chat history as JSON.</p>
+                    </div>
+                    <a href="{{ url_for('api_settings_export') }}" class="btn btn-secondary btn-sm">Download JSON</a>
+                </div>
+            </article>
+
+            {% if user_profile %}
+            <article class="card danger-zone">
+                <div class="card-header">
+                    <h2 class="card-title" style="color: #f87171;">Delete Account</h2>
+                </div>
+                <p class="muted" style="font-size: 0.88rem; margin-bottom: 12px;">
+                    Permanently delete your account and preferences. This cannot be undone.
+                </p>
+                <button type="button" id="delete-account-btn" class="btn btn-secondary btn-sm" style="color: #f87171; border-color: rgba(239,68,68,0.4);">
+                    Delete Account
+                </button>
+            </article>
+            {% endif %}
+        </section>
+
+        <!-- 4. Security -->
+        <section id="section-security" class="settings-panel">
+            <article class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Security &amp; Sessions</h2>
+                </div>
+                <div class="settings-row">
+                    <div>
+                        <strong>Default Timezone</strong>
+                        <p class="muted" style="font-size: 0.85rem;">Used for calendar events and AI scheduling.</p>
+                    </div>
+                    <span class="badge badge-connected">Asia/Kolkata (IST)</span>
+                </div>
+                <div class="settings-row">
+                    <div>
+                        <strong>Two-Factor Authentication (2FA)</strong>
+                        <p class="muted" style="font-size: 0.85rem;" id="2fa-desc">Protect your account with two-factor verification.</p>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="badge badge-connected" id="2fa-badge">Enabled</span>
+                        <button type="button" class="btn btn-ghost btn-sm" id="toggle-2fa-btn">Disable</button>
+                    </div>
+                </div>
+                <div class="settings-row">
+                    <div>
+                        <strong>Active Session</strong>
+                        <p class="muted" style="font-size: 0.85rem;">Current browser session via Flask secure cookie.</p>
+                    </div>
+                    <span class="badge badge-connected">Active</span>
+                </div>
+                <div class="settings-row">
+                    <div>
+                        <strong>Security Alerts</strong>
+                        <p class="muted" style="font-size: 0.85rem;">Receive alerts for password or account changes.</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="sec-alerts-toggle" {% if user_prefs.security_alerts %}checked{% endif %}>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </article>
+        </section>
+
+        <!-- 5. Preferences -->
+        <section id="section-preferences" class="settings-panel">
+            <article class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Appearance &amp; Language</h2>
+                </div>
+                <div class="settings-form-grid">
+                    <div class="settings-field">
+                        <label for="pref-theme">Theme</label>
+                        <select id="pref-theme">
+                            <option value="dark" {% if user_prefs.theme == 'dark' %}selected{% endif %}>Dark</option>
+                            <option value="light" {% if user_prefs.theme == 'light' %}selected{% endif %}>Light</option>
+                            <option value="system" {% if user_prefs.theme == 'system' %}selected{% endif %}>System Default</option>
+                        </select>
+                    </div>
+                    <div class="settings-field">
+                        <label for="pref-language">Language</label>
+                        <select id="pref-language">
+                            <option value="en" {% if user_prefs.language == 'en' %}selected{% endif %}>English</option>
+                            <option value="hi" {% if user_prefs.language == 'hi' %}selected{% endif %}>Hindi</option>
+                            <option value="es" {% if user_prefs.language == 'es' %}selected{% endif %}>Spanish</option>
+                            <option value="fr" {% if user_prefs.language == 'fr' %}selected{% endif %}>French</option>
+                            <option value="de" {% if user_prefs.language == 'de' %}selected{% endif %}>German</option>
+                        </select>
+                    </div>
+                </div>
+            </article>
+
+            <article class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Notifications</h2>
+                </div>
+                <div class="settings-row">
+                    <div>
+                        <strong>Email Notifications</strong>
+                        <p class="muted" style="font-size: 0.85rem;">Receive daily summary and important updates.</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="pref-email-notif" {% if user_prefs.email_notifications %}checked{% endif %}>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="settings-row">
+                    <div>
+                        <strong>Task Reminders</strong>
+                        <p class="muted" style="font-size: 0.85rem;">Remind me about upcoming task deadlines.</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="pref-task-reminders" {% if user_prefs.task_reminders %}checked{% endif %}>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="settings-row">
+                    <div>
+                        <strong>Calendar Notifications</strong>
+                        <p class="muted" style="font-size: 0.85rem;">Notify me before scheduled calendar events.</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="pref-calendar-notif" {% if user_prefs.calendar_notifications %}checked{% endif %}>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="settings-actions">
+                    <button type="button" id="save-prefs-btn" class="btn btn-primary btn-sm">Save Preferences</button>
+                </div>
+            </article>
+        </section>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+{% endblock %}

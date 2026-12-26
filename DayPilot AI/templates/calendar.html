@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% from "components/status_badge.html" import status_badge %}
+
+{% block title %}Calendar{% endblock %}
+{% block page_label %}Calendar{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1 class="page-heading">Calendar</h1>
+        <p class="page-subtitle">
+            Manage daily time blocks, sync Google Calendar events, and discover open focus windows.
+        </p>
+    </div>
+    <div class="page-header-actions">
+        {{ status_badge(integrations.google_calendar.connected, label_connected='Google Calendar Connected', label_pending='Local Calendar') }}
+        {% if integrations.google_calendar.connected %}
+            <button type="button" class="btn btn-secondary btn-sm" id="cal-sync-btn">Sync Google</button>
+        {% elif integrations.google_calendar.configured %}
+            <a href="{{ url_for('auth_google_start') }}" class="btn btn-secondary btn-sm">Connect Google</a>
+        {% else %}
+            <a href="{{ url_for('settings') }}" class="btn btn-secondary btn-sm">Google Setup</a>
+        {% endif %}
+        <button type="button" class="btn btn-secondary btn-sm" id="cal-free-time-btn">Find Free Time</button>
+        <button type="button" class="btn btn-primary btn-sm" id="cal-new-event-btn">+ New Event</button>
+    </div>
+</section>
+
+<section class="card">
+    <div class="calendar-toolbar">
+        <div class="calendar-nav-group">
+            <button type="button" class="btn btn-secondary btn-sm" id="cal-prev-btn" aria-label="Previous period">‹</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="cal-today-btn">Today</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="cal-next-btn" aria-label="Next period">›</button>
+            <h2 class="calendar-period-title" id="calendar-period-title">Loading...</h2>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <span class="tap-pill-guide">
+                <span class="tap-pill-dot" aria-hidden="true"></span>
+                <span>Drag events to reschedule</span>
+            </span>
+            <div class="segmented-control" role="tablist" aria-label="Calendar view switcher">
+                <button type="button" class="segment-btn active" data-view="day" role="tab" aria-selected="true">Daily</button>
+                <button type="button" class="segment-btn" data-view="week" role="tab" aria-selected="false">Weekly</button>
+                <button type="button" class="segment-btn" data-view="month" role="tab" aria-selected="false">Monthly</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="free-slots-strip" id="free-slots-strip" hidden></div>
+
+    <!-- Daily View -->
+    <div class="calendar-view-container active" id="view-day">
+        <div class="time-slots-list" id="day-time-slots"></div>
+    </div>
+
+    <!-- Weekly View -->
+    <div class="calendar-view-container" id="view-week">
+        <div class="week-grid-wrapper">
+            <div class="week-grid" id="week-grid"></div>
+        </div>
+    </div>
+
+    <!-- Monthly View -->
+    <div class="calendar-view-container" id="view-month">
+        <div class="month-weekdays">
+            <div class="month-weekday">Sun</div>
+            <div class="month-weekday">Mon</div>
+            <div class="month-weekday">Tue</div>
+            <div class="month-weekday">Wed</div>
+            <div class="month-weekday">Thu</div>
+            <div class="month-weekday">Fri</div>
+            <div class="month-weekday">Sat</div>
+        </div>
+        <div class="month-days-grid" id="month-days-grid"></div>
+    </div>
+</section>
+
+<!-- Create / Edit Event Modal -->
+<div class="modal-backdrop" id="event-modal" aria-hidden="true">
+    <div class="modal-dialog card" role="dialog" aria-modal="true" aria-labelledby="event-modal-title">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title" id="event-modal-title">New Event</h2>
+                <p class="card-subtitle">Add to your schedule{% if integrations.google_calendar.connected %} or sync to Google Calendar{% endif %}</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="close-event-modal-btn" aria-label="Close modal">✕</button>
+        </div>
+
+        <form id="event-form" class="modal-form">
+            <input type="hidden" id="event-id" />
+            <div class="form-field">
+                <label class="form-label" for="event-title">Title *</label>
+                <input type="text" id="event-title" class="form-control" placeholder="e.g., Deep Work: Project Architecture" required maxlength="140" />
+            </div>
+
+            <div class="modal-two-col">
+                <div class="form-field">
+                    <label class="form-label" for="event-date">Date *</label>
+                    <input type="date" id="event-date" class="form-control" required />
+                </div>
+                <div class="form-field">
+                    <label class="form-label" for="event-location">Location / Link</label>
+                    <input type="text" id="event-location" class="form-control" placeholder="Room or video link" maxlength="160" />
+                </div>
+            </div>
+
+            <div class="modal-two-col">
+                <div class="form-field">
+                    <label class="form-label" for="event-start">Start Time *</label>
+                    <input type="time" id="event-start" class="form-control" required />
+                </div>
+                <div class="form-field">
+                    <label class="form-label" for="event-end">End Time *</label>
+                    <input type="time" id="event-end" class="form-control" required />
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label class="form-label" for="event-description">Notes</label>
+                <textarea id="event-description" class="form-control" rows="2" maxlength="400"></textarea>
+            </div>
+
+            {% if integrations.google_calendar.connected %}
+            <label class="context-toggle-label" id="sync-google-row">
+                <input type="checkbox" id="event-sync-google" checked />
+                <span>Also add to connected Google Calendar</span>
+            </label>
+            {% endif %}
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="cancel-event-modal-btn">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="save-event-btn">Save Event</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/calendar.js') }}"></script>
+{% endblock %}

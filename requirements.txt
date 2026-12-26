@@ -1,0 +1,4 @@
+# Python dependencies for DayPilot AI (Phase 2: OpenAI Integration)
+Flask==3.1.3
+python-dotenv==1.2.4
+openai==3.24.0

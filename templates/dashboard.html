@@ -1,0 +1,412 @@
+{% extends "base.html" %}
+{% from "components/empty_state.html" import empty_state %}
+{% from "components/status_badge.html" import status_badge %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_label %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<style>
+.dashboard-grid {
+    gap: 14px !important;
+    align-items: stretch;
+}
+:root:not([data-theme="light"]) .dashboard-grid .card {
+    background: linear-gradient(145deg, rgba(24, 32, 52, 0.92), rgba(13, 18, 31, 0.96));
+}
+[data-theme="light"] .main-content {
+    background: radial-gradient(circle at 10% 10%, rgba(139, 92, 246, 0.12), transparent 40%),
+                radial-gradient(circle at 90% 20%, rgba(59, 130, 246, 0.12), transparent 40%),
+                radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.10), transparent 45%),
+                #f8fafc !important;
+}
+[data-theme="light"] .dashboard-grid .card {
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(10px);
+    border-left: 4px solid #8b5cf6 !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+[data-theme="light"] .dashboard-grid .card:nth-child(2) { border-left-color: #3b82f6 !important; }
+[data-theme="light"] .dashboard-grid .card:nth-child(3) { border-left-color: #10b981 !important; }
+[data-theme="light"] .dashboard-grid .card:nth-child(4) { border-left-color: #f59e0b !important; }
+[data-theme="light"] .kpi-grid .kpi-card {
+    background: linear-gradient(135deg, #ffffff, #f5f3ff) !important;
+    border-bottom: 3px solid #8b5cf6 !important;
+    box-shadow: 0 6px 18px rgba(139, 92, 246, 0.1) !important;
+    transition: transform 180ms ease;
+}
+[data-theme="light"] .kpi-grid .kpi-card:hover {
+    transform: translateY(-3px);
+}
+[data-theme="light"] .kpi-grid .kpi-card:nth-child(2) { background: linear-gradient(135deg, #ffffff, #eff6ff) !important; border-bottom-color: #3b82f6 !important; }
+[data-theme="light"] .kpi-grid .kpi-card:nth-child(3) { background: linear-gradient(135deg, #ffffff, #ecfdf5) !important; border-bottom-color: #10b981 !important; }
+[data-theme="light"] .kpi-grid .kpi-card:nth-child(4) { background: linear-gradient(135deg, #ffffff, #fffbeb) !important; border-bottom-color: #f59e0b !important; }
+.dashboard-grid .btn, .page-header .btn {
+    border-radius: 999px !important;
+    transition: transform 160ms ease, box-shadow 160ms ease !important;
+}
+.dashboard-grid .btn:hover, .page-header .btn:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 6px 16px rgba(139, 92, 246, 0.25);
+}
+.dashboard-grid .btn::before {
+    content: "✦ ";
+    font-size: 11px;
+    opacity: 0.85;
+}
+.dashboard-grid .card {
+    border-top: 2px solid rgba(139, 92, 246, 0.45);
+    border-radius: 14px;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.dashboard-grid .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(139, 92, 246, 0.14);
+}
+.dashboard-grid .card:nth-child(2) { border-top-color: #3b82f6; }
+.dashboard-grid .card:nth-child(3) { border-top-color: #10b981; }
+.dashboard-grid .card:nth-child(4) { border-top-color: #f59e0b; }
+.dashboard-grid .card:nth-child(2) .card-icon { background: rgba(59, 130, 246, 0.18); box-shadow: 0 0 14px rgba(59, 130, 246, 0.28); color: #93c5fd; }
+.dashboard-grid .card:nth-child(3) .card-icon { background: rgba(16, 185, 129, 0.18); box-shadow: 0 0 14px rgba(16, 185, 129, 0.28); color: #6ee7b7; }
+.dashboard-grid .card:nth-child(4) .card-icon { background: rgba(245, 158, 11, 0.18); box-shadow: 0 0 14px rgba(245, 158, 11, 0.28); color: #fcd34d; }
+.dashboard-grid .card.col-span-6 {
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+}
+.kpi-grid {
+    gap: 14px !important;
+}
+.kpi-grid .kpi-card {
+    border-radius: 14px;
+    border: none;
+}
+.kpi-grid .kpi-card:nth-child(1) { background: rgba(139, 92, 246, 0.08); }
+.kpi-grid .kpi-card:nth-child(2) { background: rgba(59, 130, 246, 0.08); }
+.kpi-grid .kpi-card:nth-child(3) { background: rgba(16, 185, 129, 0.08); }
+.kpi-grid .kpi-card:nth-child(4) { background: rgba(245, 158, 11, 0.08); }
+</style>
+<section class="page-header">
+    <div>
+        <h1 class="page-heading gradient-text" id="dashboard-greeting">{{ greeting | default('Good morning') }}! Ready to organize your day?</h1>
+        <p class="page-subtitle">
+            Your central workspace for schedule, tasks, emails, and AI-assisted daily planning.
+        </p>
+    </div>
+    <div class="page-header-actions">
+    </div>
+</section>
+
+<!-- Quick Overview KPI Row -->
+<section class="kpi-grid" aria-label="Daily overview metrics">
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span class="kpi-label">Today's Events</span>
+
+        </div>
+        <div class="kpi-value">0</div>
+        <div class="kpi-meta">Synced from your calendar</div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span class="kpi-label">Pending Tasks</span>
+
+        </div>
+        <div class="kpi-value">{{ task_stats.pending }}</div>
+        <div class="kpi-meta">{{ task_stats.completed }} completed tasks so far</div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span class="kpi-label">Important Emails</span>
+
+        </div>
+        <div class="kpi-value">0</div>
+        <div class="kpi-meta">Priority inbox highlights</div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span class="kpi-label">AI Copilot</span>
+
+        </div>
+        {% if integrations.gemini.connected %}
+        <div class="kpi-value">Active</div>
+        <div class="kpi-meta">Powered by Google Gemini</div>
+        {% else %}
+        <div class="kpi-value">Standby</div>
+        <div class="kpi-meta">Add GEMINI_API_KEY in .env to connect</div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Main Dashboard Grid -->
+<section class="dashboard-grid">
+    <!-- Today's Schedule -->
+    <article class="card col-span-7">
+        <div class="card-header">
+            <div class="card-title-group">
+                <div class="card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="card-title">Today's Schedule</h2>
+
+                </div>
+            </div>
+            <a href="{{ url_for('calendar') }}" class="btn btn-ghost btn-sm">View Calendar</a>
+        </div>
+
+        {{ empty_state(
+            title='No schedule synced yet',
+            description='Connect Google Calendar in a later phase to view your daily timeline, time blocks, and open focus slots here.',
+            icon='calendar',
+            action_label='Preview Calendar Layout',
+            action_url=url_for('calendar')
+        ) }}
+    </article>
+
+    <!-- Pending & Completed Task Overview -->
+    <article class="card col-span-5">
+        <div class="card-header">
+            <div class="card-title-group">
+                <div class="card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 11l3 3L22 4" />
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="card-title">Task Overview</h2>
+                    <p class="card-subtitle">Pending and completed work</p>
+                </div>
+            </div>
+            <a href="{{ url_for('tasks') }}" class="btn btn-ghost btn-sm">Manage Tasks</a>
+        </div>
+
+        <div class="task-summary-row">
+            <div class="mini-stat-box">
+                <div class="label">Pending Tasks</div>
+                <div class="count">{{ task_stats.pending }}</div>
+            </div>
+            <div class="mini-stat-box">
+                <div class="label">Completed</div>
+                <div class="count">{{ task_stats.completed }}</div>
+            </div>
+        </div>
+
+        {% if task_stats.total == 0 %}
+        {{ empty_state(
+            title='No tasks created yet',
+            description='Your upcoming to-dos, priorities, and deadlines will appear here once you add tasks.',
+            icon='tasks',
+            action_label='Open Task Manager',
+            action_url=url_for('tasks'),
+            compact=True
+        ) }}
+        {% else %}
+        <div class="empty-state empty-state-compact">
+            <div class="empty-state-title">{{ task_stats.todo }} To-do • {{ task_stats.in_progress }} In Progress</div>
+            <p class="empty-state-desc">
+                {{ task_stats.total }} local {{ 'task' if task_stats.total == 1 else 'tasks' }} stored in SQLite ({{ task_stats.completion_rate }}% complete).
+            </p>
+            <div class="empty-state-action">
+                <a href="{{ url_for('tasks') }}" class="btn btn-secondary btn-sm">Open Task Manager</a>
+            </div>
+        </div>
+        {% endif %}
+    </article>
+
+    <!-- AI Daily Insight -->
+    <article class="card col-span-12">
+        <div class="card-header">
+            <div class="card-title-group">
+                <div class="card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="card-title">AI Daily Insight</h2>
+                    <p class="card-subtitle">Personalized focus tip from DayPilot AI</p>
+                </div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="dash-ai-tip-btn">Get Tip</button>
+        </div>
+        <div id="dash-ai-tip-body" style="font-size:13px;line-height:1.5;opacity:0.85;white-space:pre-wrap;">Click "Get Tip" for a quick AI-generated focus recommendation based on your tasks.</div>
+        <script>
+        document.getElementById("dash-ai-tip-btn")?.addEventListener("click", async () => {
+            const btn = document.getElementById("dash-ai-tip-btn");
+            const body = document.getElementById("dash-ai-tip-body");
+            if (!btn || !body) return;
+            btn.disabled = true;
+            body.textContent = "Thinking...";
+            try {
+                const r = await fetch("/api/assistant/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: "Give me a concise 2-bullet focus tip for today." }),
+                });
+                const d = await r.json();
+                body.textContent = d.reply || "Stay focused on your top priority!";
+            } catch {
+                body.textContent = "Could not load AI insight.";
+            } finally {
+                btn.disabled = false;
+            }
+        });
+        </script>
+    </article>
+
+    <!-- Daily Productivity Overview -->
+    <article class="card col-span-12">
+        <div class="card-header">
+            <div class="card-title-group">
+                <div class="card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="card-title">Daily Productivity Overview</h2>
+                    <p class="card-subtitle">Real-time focus and completion metrics (activates once tasks &amp; calendar are connected)</p>
+                </div>
+            </div>
+            <span class="badge badge-neutral">
+                {% if task_stats.total > 0 %}Local Tasks Active{% else %}Awaiting Activity{% endif %}
+            </span>
+        </div>
+
+        <div class="productivity-layout">
+            <div
+                class="progress-ring-box"
+                aria-label="Daily completion rate {{ task_stats.completion_rate }} percent"
+                style="background: conic-gradient(var(--accent-lavender) {{ task_stats.completion_rate * 3.6 }}deg, rgba(148, 163, 184, 0.12) 0deg);"
+            >
+                <div class="progress-ring-inner">
+                    <span class="progress-ring-value">{{ task_stats.completion_rate }}%</span>
+                    <span class="progress-ring-label">Task Progress</span>
+                </div>
+            </div>
+
+            <div class="productivity-metrics">
+                <div class="metric-bar-row">
+                    <div class="metric-bar-header">
+                        <span>Task Completion Rate</span>
+                        <span class="text-muted">{{ task_stats.completed }} / {{ task_stats.total }} tasks</span>
+                    </div>
+                    <div class="metric-bar-track">
+                        <div class="metric-bar-fill" style="width: {{ task_stats.completion_rate }}%;"></div>
+                    </div>
+                </div>
+
+                <div class="metric-bar-row">
+                    <div class="metric-bar-header">
+                        <span>Scheduled Focus Blocks</span>
+                        <span class="text-muted">Calendar not connected</span>
+                    </div>
+                    <div class="metric-bar-track">
+                        <div class="metric-bar-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="metric-bar-row">
+                    <div class="metric-bar-header">
+                        <span>Inbox Triage Progress</span>
+                        <span class="text-muted">Gmail not connected</span>
+                    </div>
+                    <div class="metric-bar-track">
+                        <div class="metric-bar-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </article>
+</section>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    const hr = new Date().getHours();
+    const greet = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
+    document.querySelectorAll(".page-heading, .page-subtitle").forEach((el) => {
+        el.textContent = el.textContent.replace(/Good (morning|afternoon|evening)/i, greet);
+    });
+    try {
+        const resp = await fetch("/api/events");
+        if (!resp.ok) return;
+        const data = await resp.json();
+        const now = new Date();
+        const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+        const todayEvents = (data.events || []).filter((e) => e.event_date === todayStr);
+
+        document.querySelectorAll(".kpi-card").forEach((card) => {
+            const label = card.querySelector(".kpi-label");
+            const val = card.querySelector(".kpi-value");
+            if (label && val && label.textContent.includes("Today's Events")) {
+                val.textContent = String(todayEvents.length);
+            }
+        });
+
+        const cards = Array.from(document.querySelectorAll("article.card"));
+        const schedCard = cards.find((c) => c.textContent.includes("Today's Schedule"));
+        if (schedCard && todayEvents.length > 0) {
+            const empty = schedCard.querySelector(".empty-state");
+            if (empty) empty.remove();
+            const list = document.createElement("div");
+            list.style.display = "flex";
+            list.style.flexDirection = "column";
+            list.style.gap = "8px";
+            const fmt12 = (t) => {
+                if (!t) return "";
+                const [h, m] = t.split(":");
+                let hr = parseInt(h, 10);
+                const p = hr >= 12 ? "PM" : "AM";
+                hr = hr % 12 || 12;
+                return `${hr}:${m} ${p}`;
+            };
+            todayEvents.forEach((ev) => {
+                const row = document.createElement("div");
+                row.style.padding = "10px 12px";
+                row.style.borderRadius = "8px";
+                row.style.borderLeft = "3px solid #8b5cf6";
+                row.style.background = "var(--bg-surface-elevated, #182034)";
+                const timeStr = ev.all_day ? "All Day" : `${fmt12(ev.start_time)} – ${fmt12(ev.end_time)} IST`;
+                row.innerHTML = `<div style="font-weight:600;">${ev.title}</div><div style="font-size:12px;opacity:0.75;">${timeStr}${ev.location ? " · " + ev.location : ""}</div>`;
+                list.appendChild(row);
+            });
+            schedCard.appendChild(list);
+        }
+
+        const upCard = cards.find((c) => c.textContent.includes("Upcoming Meetings"));
+        const upcomingEvents = (data.events || [])
+            .filter((e) => e.event_date >= todayStr)
+            .sort((a, b) => (a.event_date + a.start_time).localeCompare(b.event_date + b.start_time))
+            .slice(0, 5);
+        if (upCard && upcomingEvents.length > 0) {
+            const emptyU = upCard.querySelector(".empty-state");
+            if (emptyU) emptyU.remove();
+            const uList = document.createElement("div");
+            uList.style.display = "flex";
+            uList.style.flexDirection = "column";
+            uList.style.gap = "8px";
+            upcomingEvents.forEach((ev) => {
+                const row = document.createElement("div");
+                row.style.padding = "10px 12px";
+                row.style.borderRadius = "8px";
+                row.style.borderLeft = "3px solid #3b82f6";
+                row.style.background = "var(--bg-surface-elevated, #182034)";
+                const timeStr = ev.all_day ? "All Day" : `${fmt12(ev.start_time)} – ${fmt12(ev.end_time)} IST`;
+                row.innerHTML = `<div style="font-weight:600;">${ev.title}</div><div style="font-size:12px;opacity:0.75;">${ev.event_date} · ${timeStr}</div>`;
+                uList.appendChild(row);
+            });
+            upCard.appendChild(uList);
+        }
+    } catch {}
+});
+</script>
+{% endblock %}

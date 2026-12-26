@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}AI Approval Center{% endblock %}
+{% block page_label %}AI Approval Center{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1 class="page-heading gradient-text">AI Approval Center</h1>
+        <p class="page-subtitle">Review, edit, approve, or reject AI-proposed changes before they run.</p>
+    </div>
+</section>
+
+<section class="card" style="margin-bottom:18px;">
+    <div class="card-header">
+        <div class="card-title-group">
+            <h2 class="card-title">Pending Actions</h2>
+        </div>
+        <span class="badge badge-warning" id="pending-approvals-badge">0 Pending</span>
+    </div>
+    <div id="pending-approvals-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <div class="card-title-group">
+            <h2 class="card-title">Action History</h2>
+        </div>
+        <span class="badge badge-neutral" id="history-approvals-badge">0 Total</span>
+    </div>
+    <div id="history-approvals-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    const pendingEl = document.getElementById("pending-approvals-list");
+    const historyEl = document.getElementById("history-approvals-list");
+    const pBadge = document.getElementById("pending-approvals-badge");
+    const hBadge = document.getElementById("history-approvals-badge");
+
+    async function loadApprovals() {
+        const resp = await fetch("/api/approvals");
+        if (!resp.ok) return;
+        const data = await resp.json();
+        const all = Array.isArray(data.actions) ? data.actions : [];
+        const pending = all.filter((a) => a.status === "pending");
+        const history = all.filter((a) => a.status !== "pending");
+
+        if (pBadge) pBadge.textContent = `${pending.length} Pending`;
+        if (hBadge) hBadge.textContent = `${history.length} Total`;
+
+        pendingEl.innerHTML = pending.length ? "" : `<div class="muted" style="padding:12px;">No pending AI actions.</div>`;
+        pending.forEach((act) => {
+            const card = document.createElement("div");
+            card.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border-radius:10px;border:1px solid rgba(139,92,246,0.28);flex-wrap:wrap;";
+            card.innerHTML = `<div><span class="badge badge-warning">${act.action_type}</span> <strong style="margin-left:6px;">${act.summary || act.action_type}</strong><div class="muted" style="font-size:12px;margin-top:4px;">Created: ${act.created_at || ""}</div></div>`;
+            const btns = document.createElement("div");
+            btns.style.cssText = "display:flex;gap:8px;";
+            const appBtn = document.createElement("button");
+            appBtn.className = "btn btn-primary btn-sm";
+            appBtn.textContent = "Approve";
+            appBtn.addEventListener("click", async () => {
+                const r = await fetch(`/api/assistant/actions/${act.id}/approve`, { method: "POST" });
+                if (r.ok) loadApprovals();
+                else alert("Could not execute action.");
+            });
+            const rejBtn = document.createElement("button");
+            rejBtn.className = "btn btn-ghost btn-sm";
+            rejBtn.textContent = "Reject";
+            rejBtn.addEventListener("click", async () => {
+                const r = await fetch(`/api/assistant/actions/${act.id}/reject`, { method: "POST" });
+                if (r.ok) loadApprovals();
+            });
+            btns.appendChild(appBtn);
+            btns.appendChild(rejBtn);
+            card.appendChild(btns);
+            pendingEl.appendChild(card);
+        });
+
+        historyEl.innerHTML = history.length ? "" : `<div class="muted" style="padding:12px;">No action history yet.</div>`;
+        history.forEach((act) => {
+            const card = document.createElement("div");
+            card.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;border-bottom:1px solid rgba(148,163,184,0.12);";
+            const badgeCls = act.status === "approved" || act.status === "executed" ? "badge-connected" : "badge-neutral";
+            card.innerHTML = `<div><strong>${act.summary || act.action_type}</strong><div class="muted" style="font-size:12px;">${act.action_type} · ${act.created_at || ""}</div></div><span class="badge ${badgeCls}">${act.status}</span>`;
+            historyEl.appendChild(card);
+        });
+    }
+
+    loadApprovals();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,584 @@
+/* ==========================================================================
+   DayPilot — Reusable Interaction & Motion Library Styles
+   Supports all 18 tactile & transition patterns with reduced-motion respect.
+   ========================================================================== */
+
+/* 1. Dark Mode Wipe (View Transitions API + fallback overlay) */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+    z-index: 1;
+}
+
+::view-transition-new(root) {
+    z-index: 9999;
+}
+
+.theme-wipe-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+/* 2. Number Odometer */
+.odometer-value {
+    display: inline-flex;
+    align-items: baseline;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 3. Text Decode */
+.text-decode-active {
+    letter-spacing: -0.005em;
+}
+
+/* 4. Checkmark Draw (Apple Reminders Circle) */
+.check-circle-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.75px solid var(--border-medium);
+    background-color: transparent;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.check-circle-btn:hover {
+    border-color: var(--accent);
+    transform: scale(1.06);
+}
+
+.check-circle-btn.is-checked {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+}
+
+.check-circle-btn svg {
+    width: 13px;
+    height: 13px;
+}
+
+.check-svg-path {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    transition: stroke-dashoffset 280ms var(--ease-apple);
+}
+
+.check-circle-btn.is-checked .check-svg-path {
+    stroke-dashoffset: 0;
+}
+
+/* 5. Skeleton Handoff */
+@keyframes skeletonShimmer {
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+.skeleton-line,
+.skeleton-card {
+    border-radius: var(--radius-md);
+    background: linear-gradient(
+        90deg,
+        var(--bg-surface-elevated) 25%,
+        var(--bg-surface-hover) 50%,
+        var(--bg-surface-elevated) 75%
+    );
+    background-size: 200% 100%;
+    animation: skeletonShimmer 1.35s infinite linear;
+}
+
+.skeleton-line {
+    height: 14px;
+    margin-bottom: 10px;
+}
+
+.skeleton-card {
+    height: 74px;
+    margin-bottom: 10px;
+}
+
+/* 6. Carousel Depth */
+.depth-carousel {
+    position: relative;
+    perspective: 1000px;
+}
+
+.depth-carousel-stage {
+    position: relative;
+    min-height: 142px;
+}
+
+.depth-card {
+    position: absolute;
+    inset: 0;
+    background-color: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 340ms var(--ease-apple), opacity 300ms ease, filter 300ms ease;
+    will-change: transform, opacity;
+}
+
+.depth-card[data-depth="0"] {
+    z-index: 3;
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    pointer-events: auto;
+}
+
+.depth-card[data-depth="1"] {
+    z-index: 2;
+    opacity: 0.72;
+    transform: translate3d(0, 10px, -40px) scale(0.95);
+    pointer-events: none;
+}
+
+.depth-card[data-depth="2"] {
+    z-index: 1;
+    opacity: 0.42;
+    transform: translate3d(0, 19px, -80px) scale(0.90);
+    pointer-events: none;
+}
+
+.depth-card[data-depth="hidden"] {
+    z-index: 0;
+    opacity: 0;
+    transform: translate3d(0, 26px, -110px) scale(0.86);
+    pointer-events: none;
+}
+
+.depth-carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+}
+
+/* 7. Delete Collapse */
+.is-collapsing {
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* 8. Drag Lift */
+.draggable-card {
+    cursor: grab;
+    transition: transform 180ms var(--ease-apple), box-shadow 180ms var(--ease-apple), opacity 160ms ease;
+}
+
+.draggable-card:active {
+    cursor: grabbing;
+}
+
+.draggable-card.is-dragging {
+    opacity: 0.92;
+    transform: scale(1.03) rotate(1deg);
+    box-shadow: var(--shadow-lift);
+    border-color: var(--accent);
+    z-index: 30;
+}
+
+.drop-zone-active {
+    background-color: var(--accent-soft) !important;
+    border-color: var(--accent) !important;
+    transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+/* 9. Avatar Fan-out */
+.avatar-fan {
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    cursor: pointer;
+}
+
+.avatar-fan-item {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--bg-surface);
+    background-color: var(--bg-surface-elevated);
+    color: var(--text-primary);
+    font-size: 0.68rem;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    margin-left: -9px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 240ms var(--ease-spring), margin-left 240ms var(--ease-apple);
+}
+
+.avatar-fan-item:first-child {
+    margin-left: 0;
+}
+
+.avatar-fan-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar-fan:hover .avatar-fan-item,
+.avatar-fan.is-fanned .avatar-fan-item {
+    margin-left: 4px;
+    transform: translateY(-2px);
+}
+
+.avatar-fan:hover .avatar-fan-item:first-child,
+.avatar-fan.is-fanned .avatar-fan-item:first-child {
+    margin-left: 0;
+}
+
+/* 10. Toast Stack */
+.toast-stack {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 120;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 8px;
+    max-width: min(360px, calc(100vw - 32px));
+    pointer-events: none;
+}
+
+.toast-item {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-glass);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border: 1px solid var(--border-medium);
+    box-shadow: var(--shadow-elevated);
+    font-size: 0.84rem;
+    color: var(--text-primary);
+}
+
+.toast-item.toast-success {
+    border-left: 3px solid var(--status-connected-text);
+}
+
+.toast-item.toast-error {
+    border-left: 3px solid var(--priority-high-text);
+}
+
+.toast-item.toast-info {
+    border-left: 3px solid var(--accent);
+}
+
+.toast-dismiss {
+    color: var(--text-faint);
+    font-size: 0.85rem;
+    padding: 2px 6px;
+    border-radius: var(--radius-xs);
+}
+
+.toast-dismiss:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-surface-hover);
+}
+
+/* 11. Swipe Actions */
+.swipe-container {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+}
+
+.swipe-backdrop {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 140ms ease;
+}
+
+.swipe-backdrop.swipe-right {
+    background-color: var(--status-connected-bg);
+    color: var(--status-connected-text);
+    justify-content: flex-start;
+    opacity: 1;
+}
+
+.swipe-backdrop.swipe-left {
+    background-color: var(--priority-high-bg);
+    color: var(--priority-high-text);
+    justify-content: flex-end;
+    opacity: 1;
+}
+
+.swipe-foreground {
+    position: relative;
+    z-index: 1;
+    touch-action: pan-y;
+}
+
+/* 12. Toggle Squash */
+.squash-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 44px;
+    height: 26px;
+    border-radius: var(--radius-pill);
+    background-color: var(--border-medium);
+    padding: 3px;
+    transition: background-color 200ms ease;
+    flex-shrink: 0;
+}
+
+.squash-switch[aria-checked="true"] {
+    background-color: var(--accent);
+}
+
+.squash-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24);
+    transition: transform 240ms var(--ease-spring), width 160ms ease;
+}
+
+.squash-switch:active .squash-thumb {
+    width: 24px;
+}
+
+.squash-switch[aria-checked="true"] .squash-thumb {
+    transform: translateX(18px);
+}
+
+.squash-switch[aria-checked="true"]:active .squash-thumb {
+    transform: translateX(14px);
+}
+
+/* 13. Hold to Confirm */
+.hold-confirm-btn {
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.hold-confirm-fill {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(255, 59, 48, 0.26);
+    transform: scaleX(0);
+    transform-origin: left center;
+    pointer-events: none;
+}
+
+.hold-confirm-btn.btn-primary .hold-confirm-fill,
+.hold-confirm-btn.btn-ai .hold-confirm-fill {
+    background-color: rgba(255, 255, 255, 0.28);
+}
+
+.hold-confirm-label {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* 14. Tap Pill Guide */
+.tap-pill-guide {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.tap-pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    animation: pillPulse 2s infinite ease-in-out;
+}
+
+@keyframes pillPulse {
+    0%, 100% {
+        opacity: 0.45;
+        transform: scale(0.9);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+}
+
+/* 15. Button to Progress */
+.btn.is-loading {
+    pointer-events: none;
+    opacity: 0.88;
+}
+
+.btn-spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin360 0.7s linear infinite;
+}
+
+@keyframes spin360 {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* 16. Origin Aware Menu */
+.origin-menu-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    pointer-events: none;
+}
+
+.origin-menu-layer.open {
+    pointer-events: auto;
+}
+
+.origin-menu {
+    position: fixed;
+    min-width: 184px;
+    padding: 6px;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-glass);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border: 1px solid var(--border-medium);
+    box-shadow: var(--shadow-elevated);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    opacity: 0;
+    transform: scale(0.86);
+}
+
+.origin-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    text-align: left;
+    transition: background-color var(--transition-fast);
+}
+
+.origin-menu-item:hover {
+    background-color: var(--accent-soft);
+    color: var(--accent-text);
+}
+
+.origin-menu-item.danger {
+    color: var(--priority-high-text);
+}
+
+.origin-menu-item.danger:hover {
+    background-color: var(--priority-high-bg);
+}
+
+/* 17. Search Expand */
+.search-expand {
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    width: 34px;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    padding: 0 8px;
+    overflow: hidden;
+    transition: width 280ms var(--ease-apple), border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.search-expand.expanded {
+    width: 230px;
+    border-color: var(--accent);
+    background-color: var(--bg-surface);
+}
+
+.search-expand-btn {
+    width: 18px;
+    height: 18px;
+    display: grid;
+    place-items: center;
+    color: var(--text-muted);
+    flex-shrink: 0;
+}
+
+.search-expand-input {
+    width: 100%;
+    margin-left: 8px;
+    border: none;
+    background: transparent;
+    font-size: 0.825rem;
+    color: var(--text-primary);
+    outline: none;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease;
+}
+
+.search-expand.expanded .search-expand-input {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* 18. Velocity Tilt */
+.velocity-tilt-card {
+    will-change: transform;
+    transform-style: preserve-3d;
+}
+
+@media (max-width: 768px) {
+    .toast-stack {
+        bottom: 82px;
+        right: 12px;
+    }
+
+    .search-expand.expanded {
+        width: 170px;
+    }
+}

@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+{% from "components/empty_state.html" import empty_state %}
+
+{% block title %}My Tasks{% endblock %}
+{% block page_label %}Task Manager{% endblock %}
+
+{% block content %}
+<style>
+.kanban-columns, .tasks-board, .task-columns, .tasks-columns, .tasks-columns-grid, .kanban-board, .tasks-grid, .task-board, .board-grid, .tasks-board-grid, .task-sections {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+}
+.kanban-column {
+    width: 100% !important;
+}
+.col-span-4 {
+    grid-column: span 12 / span 12 !important;
+}
+@media (max-width: 900px) {
+    .tasks-board, .task-columns, .tasks-columns, .tasks-columns-grid, .kanban-board, .tasks-grid, .task-board, .board-grid, .tasks-board-grid, .task-sections {
+        grid-template-columns: 1fr !important;
+    }
+}
+</style>
+<section class="page-header">
+    <div>
+        <h1 class="page-heading gradient-text">My Tasks</h1>
+        <p class="page-subtitle">
+            Add, edit, complete, and organize locally stored tasks across To-do, In Progress, and Completed stages.
+        </p>
+    </div>
+    <div class="page-header-actions">
+        <button type="button" class="btn btn-primary" id="focus-new-task-btn">
+            + New Task
+        </button>
+    </div>
+</section>
+
+<!-- Task Entry Interface -->
+<section class="card task-entry-card" aria-label="Create a new task">
+    <div class="card-header" style="margin-bottom: 14px;">
+        <div class="card-title-group">
+            <div class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+            </div>
+            <div>
+                <h2 class="card-title">Add Task</h2>
+            </div>
+        </div>
+    </div>
+
+    <form id="task-create-form" class="task-form-grid">
+        <div class="form-field form-field-wide">
+            <label class="form-label" for="new-task-title">Task Title *</label>
+            <input
+                type="text"
+                id="new-task-title"
+                name="title"
+                class="form-control"
+                placeholder="e.g., Prepare weekly project update"
+                required
+                maxlength="160"
+            />
+        </div>
+
+        <div class="form-field">
+            <label class="form-label" for="new-task-priority">Priority</label>
+            <select id="new-task-priority" name="priority" class="form-control">
+                <option value="high">High</option>
+                <option value="medium" selected>Medium</option>
+                <option value="low">Low</option>
+            </select>
+        </div>
+
+        <div class="form-field">
+            <label class="form-label" for="new-task-deadline">Due Date</label>
+            <input type="date" id="new-task-deadline" name="deadline" class="form-control" />
+        </div>
+
+        <div class="form-field">
+            <label class="form-label" for="new-task-status">Stage</label>
+            <select id="new-task-status" name="status" class="form-control">
+                <option value="todo" selected>To-do</option>
+                <option value="in_progress">In Progress</option>
+                <option value="completed">Completed</option>
+            </select>
+        </div>
+
+        <div class="form-field form-field-full">
+            <label class="form-label" for="new-task-description">Notes (Optional)</label>
+            <input
+                type="text"
+                id="new-task-description"
+                name="description"
+                class="form-control"
+                placeholder="Add helpful context or next steps..."
+                maxlength="400"
+            />
+        </div>
+
+        <div class="task-form-actions">
+            <span class="form-feedback text-xs" id="task-form-feedback" role="status"></span>
+            <button type="submit" class="btn btn-primary" id="create-task-submit-btn">
+                Add Task
+            </button>
+        </div>
+    </form>
+</section>
+
+<!-- Priority Filter & Summary Toolbar -->
+<div class="tasks-toolbar">
+    <div class="priority-filter-group" role="group" aria-label="Filter tasks by priority">
+        <button type="button" class="filter-pill active" data-priority="all">All Priorities</button>
+        <button type="button" class="filter-pill" data-priority="high">High Priority</button>
+        <button type="button" class="filter-pill" data-priority="medium">Medium Priority</button>
+        <button type="button" class="filter-pill" data-priority="low">Low Priority</button>
+    </div>
+
+    <div class="text-sm text-muted" id="priority-filter-status">
+        Loading tasks...
+    </div>
+</div>
+
+<!-- Three-Column Task Board -->
+<section class="kanban-grid" aria-label="Task columns">
+    <!-- To-do Column -->
+    <article class="card kanban-column" data-status-column="todo">
+        <div class="card-header">
+            <div class="card-title-group">
+                <h2 class="card-title">To-do</h2>
+            </div>
+            <span class="kanban-count" id="count-todo">0</span>
+        </div>
+
+        <div class="task-list" id="list-todo"></div>
+
+        <div class="column-empty-state" id="empty-todo">
+            {{ empty_state(
+                title='No to-do tasks',
+                description='Add a task above to start organizing your to-dos with priorities and due dates.',
+                icon='tasks',
+                compact=True
+            ) }}
+        </div>
+    </article>
+
+    <!-- In Progress Column -->
+    <article class="card kanban-column" data-status-column="in_progress">
+        <div class="card-header">
+            <div class="card-title-group">
+                <h2 class="card-title">In Progress</h2>
+            </div>
+            <span class="kanban-count" id="count-in_progress">0</span>
+        </div>
+
+        <div class="task-list" id="list-in_progress"></div>
+
+        <div class="column-empty-state" id="empty-in_progress">
+            {{ empty_state(
+                title='Nothing in progress',
+                description='Move active tasks here to focus on what you are currently working on.',
+                icon='tasks',
+                compact=True
+            ) }}
+        </div>
+    </article>
+
+    <!-- Completed Column -->
+    <article class="card kanban-column" data-status-column="completed">
+        <div class="card-header">
+            <div class="card-title-group">
+                <h2 class="card-title">Completed</h2>
+            </div>
+            <span class="kanban-count" id="count-completed">0</span>
+        </div>
+
+        <div class="task-list" id="list-completed"></div>
+
+        <div class="column-empty-state" id="empty-completed">
+            {{ empty_state(
+                title='No completed tasks yet',
+                description='Completed tasks appear here and update your Dashboard productivity metrics.',
+                icon='tasks',
+                compact=True
+            ) }}
+        </div>
+    </article>
+</section>
+
+<!-- Edit Task Modal -->
+<div class="modal-backdrop" id="edit-task-modal" aria-hidden="true">
+    <div class="modal-dialog card" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title" id="edit-modal-title">Edit Task</h2>
+                <p class="card-subtitle">Update task details, priority, stage, or due date</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="close-edit-modal-btn" aria-label="Close edit modal">
+                ✕
+            </button>
+        </div>
+
+        <form id="task-edit-form" class="modal-form">
+            <input type="hidden" id="edit-task-id" />
+
+            <div class="form-field">
+                <label class="form-label" for="edit-task-title">Task Title *</label>
+                <input type="text" id="edit-task-title" class="form-control" required maxlength="160" />
+            </div>
+
+            <div class="form-field">
+                <label class="form-label" for="edit-task-description">Notes</label>
+                <textarea id="edit-task-description" class="form-control" rows="3" maxlength="400"></textarea>
+            </div>
+
+            <div class="modal-two-col">
+                <div class="form-field">
+                    <label class="form-label" for="edit-task-priority">Priority</label>
+                    <select id="edit-task-priority" class="form-control">
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label class="form-label" for="edit-task-status">Stage</label>
+                    <select id="edit-task-status" class="form-control">
+                        <option value="todo">To-do</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label class="form-label" for="edit-task-deadline">Due Date</label>
+                <input type="date" id="edit-task-deadline" class="form-control" />
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="cancel-edit-modal-btn">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="save-edit-task-btn">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/tasks.js') }}"></script>
+{% endblock %}

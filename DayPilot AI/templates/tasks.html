@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% from "components/empty_state.html" import empty_state %}
+
+{% block title %}Tasks{% endblock %}
+{% block page_label %}Tasks{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1 class="page-heading">Tasks</h1>
+        <p class="page-subtitle">
+            Organize your work across To-do, In Progress, and Completed. Drag cards or swipe to complete.
+        </p>
+    </div>
+    <div class="page-header-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="clear-completed-btn">Clear Completed</button>
+        <button type="button" class="btn btn-primary btn-sm" id="toggle-task-composer-btn">+ New Task</button>
+    </div>
+</section>
+
+<!-- Quick Add / Collapsible Task Composer -->
+<section class="card task-quickbar" id="task-composer-card">
+    <form id="task-create-form" class="task-form-grid">
+        <div class="form-field form-field-wide">
+            <label class="form-label" for="new-task-title">Task Title *</label>
+            <input
+                type="text"
+                id="new-task-title"
+                name="title"
+                class="form-control"
+                placeholder="Add a reminder or task (e.g., Finish quarterly review)..."
+                required
+                maxlength="160"
+            />
+        </div>
+
+        <div class="form-field">
+            <label class="form-label" for="new-task-priority">Priority</label>
+            <select id="new-task-priority" name="priority" class="form-control">
+                <option value="high">High</option>
+                <option value="medium" selected>Medium</option>
+                <option value="low">Low</option>
+            </select>
+        </div>
+
+        <div class="form-field">
+            <label class="form-label" for="new-task-deadline">Due Date</label>
+            <input type="date" id="new-task-deadline" name="deadline" class="form-control" />
+        </div>
+
+        <div class="form-field">
+            <label class="form-label" for="new-task-status">Stage</label>
+            <select id="new-task-status" name="status" class="form-control">
+                <option value="todo" selected>To-do</option>
+                <option value="in_progress">In Progress</option>
+                <option value="completed">Completed</option>
+            </select>
+        </div>
+
+        <div class="form-field form-field-full">
+            <label class="form-label" for="new-task-description">Notes (Optional)</label>
+            <input
+                type="text"
+                id="new-task-description"
+                name="description"
+                class="form-control"
+                placeholder="Add context, links, or next steps..."
+                maxlength="400"
+            />
+        </div>
+
+        <div class="task-form-actions">
+            <span class="text-xs text-muted" id="task-form-feedback" role="status"></span>
+            <button type="submit" class="btn btn-primary btn-sm" id="create-task-submit-btn">Add Task</button>
+        </div>
+    </form>
+</section>
+
+<!-- Toolbar: Priority Filters + Search Expand + Tap Pill Guide -->
+<div class="tasks-toolbar">
+    <div class="tasks-toolbar-left">
+        <div class="priority-filter-group" role="group" aria-label="Filter tasks by priority">
+            <button type="button" class="filter-pill active" data-priority="all">All</button>
+            <button type="button" class="filter-pill" data-priority="high">High</button>
+            <button type="button" class="filter-pill" data-priority="medium">Medium</button>
+            <button type="button" class="filter-pill" data-priority="low">Low</button>
+        </div>
+    </div>
+
+    <div class="tasks-toolbar-right">
+        <div class="search-expand" id="tasks-search-expand">
+            <button type="button" class="search-expand-btn" aria-label="Search tasks (⌘K)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+            </button>
+            <input type="search" class="search-expand-input" id="tasks-search-input" placeholder="Search tasks (⌘K)..." aria-label="Search tasks" />
+        </div>
+        <span class="text-xs text-muted" id="priority-filter-status">Loading tasks...</span>
+    </div>
+</div>
+
+<!-- Three-Column Kanban Board -->
+<section class="kanban-grid" aria-label="Task stages">
+    <article class="card kanban-column" data-status-column="todo">
+        <div class="card-header">
+            <div class="card-title-group">
+                <h2 class="card-title">To-do</h2>
+            </div>
+            <span class="kanban-count" id="count-todo">0</span>
+        </div>
+        <div class="task-list" id="list-todo">
+            <div class="skeleton-card" aria-hidden="true"></div>
+        </div>
+        <div class="column-empty-state" id="empty-todo" hidden>
+            {{ empty_state(
+                title='No to-do tasks',
+                description='Add a task above or drag cards here.',
+                icon='tasks',
+                compact=True
+            ) }}
+        </div>
+    </article>
+
+    <article class="card kanban-column" data-status-column="in_progress">
+        <div class="card-header">
+            <div class="card-title-group">
+                <h2 class="card-title">In Progress</h2>
+            </div>
+            <span class="kanban-count" id="count-in_progress">0</span>
+        </div>
+        <div class="task-list" id="list-in_progress">
+            <div class="skeleton-card" aria-hidden="true"></div>
+        </div>
+        <div class="column-empty-state" id="empty-in_progress" hidden>
+            {{ empty_state(
+                title='Nothing in progress',
+                description='Drag active tasks here to focus on them.',
+                icon='tasks',
+                compact=True
+            ) }}
+        </div>
+    </article>
+
+    <article class="card kanban-column" data-status-column="completed">
+        <div class="card-header">
+            <div class="card-title-group">
+                <h2 class="card-title">Completed</h2>
+            </div>
+            <span class="kanban-count" id="count-completed">0</span>
+        </div>
+        <div class="task-list" id="list-completed">
+            <div class="skeleton-card" aria-hidden="true"></div>
+        </div>
+        <div class="column-empty-state" id="empty-completed" hidden>
+            {{ empty_state(
+                title='No completed tasks',
+                description='Check off tasks to track your daily momentum.',
+                icon='tasks',
+                compact=True
+            ) }}
+        </div>
+    </article>
+</section>
+
+<!-- Edit Task Modal -->
+<div class="modal-backdrop" id="edit-task-modal" aria-hidden="true">
+    <div class="modal-dialog card" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title" id="edit-modal-title">Edit Task</h2>
+                <p class="card-subtitle">Update details, priority, stage, or due date</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="close-edit-modal-btn" aria-label="Close edit modal">✕</button>
+        </div>
+
+        <form id="task-edit-form" class="modal-form">
+            <input type="hidden" id="edit-task-id" />
+
+            <div class="form-field">
+                <label class="form-label" for="edit-task-title">Task Title *</label>
+                <input type="text" id="edit-task-title" class="form-control" required maxlength="160" />
+            </div>
+
+            <div class="form-field">
+                <label class="form-label" for="edit-task-description">Notes</label>
+                <textarea id="edit-task-description" class="form-control" rows="3" maxlength="400"></textarea>
+            </div>
+
+            <div class="modal-two-col">
+                <div class="form-field">
+                    <label class="form-label" for="edit-task-priority">Priority</label>
+                    <select id="edit-task-priority" class="form-control">
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label class="form-label" for="edit-task-status">Stage</label>
+                    <select id="edit-task-status" class="form-control">
+                        <option value="todo">To-do</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label class="form-label" for="edit-task-deadline">Due Date</label>
+                <input type="date" id="edit-task-deadline" class="form-control" />
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="cancel-edit-modal-btn">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="save-edit-task-btn">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/tasks.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% from "components/empty_state.html" import empty_state %}
+{% from "components/status_badge.html" import status_badge %}
+
+{% block title %}AI Assistant{% endblock %}
+{% block page_label %}AI Assistant{% endblock %}
+
+{% block content %}
+<style>
+.assistant-layout, .assistant-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 18px !important;
+}
+.assistant-layout > *, .assistant-grid > * {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+.chat-card, .chat-container {
+    border-top: 3px solid #8b5cf6 !important;
+    border-radius: 18px !important;
+    box-shadow: 0 12px 32px rgba(139, 92, 246, 0.14) !important;
+    padding: 18px !important;
+}
+.chat-messages {
+    padding: 14px !important;
+    gap: 12px !important;
+    border-radius: 12px !important;
+    max-height: 460px !important;
+    overflow-y: auto !important;
+}
+.message-row.user .message-bubble {
+    background: linear-gradient(135deg, #8b5cf6, #6366f1) !important;
+    color: #ffffff !important;
+    border-radius: 16px 16px 4px 16px !important;
+    padding: 10px 14px !important;
+}
+.message-row.assistant .message-bubble {
+    border-left: 3px solid #8b5cf6 !important;
+    border-radius: 16px 16px 16px 4px !important;
+    padding: 10px 14px !important;
+}
+.chat-input-row, .chat-form {
+    gap: 10px !important;
+    padding-top: 10px !important;
+}
+</style>
+<section class="page-header">
+    <div>
+        <h1 class="page-heading gradient-text">DayPilot AI Assistant</h1>
+        <p class="page-subtitle">
+            Communicate in natural language to organize tasks, plan your day, and review proposed actions.
+        </p>
+    </div>
+
+</section>
+
+<div class="assistant-layout" id="assistant-workspace" data-openai-connected="{{ 'true' if integrations.gemini.connected else 'false' }}">
+    <!-- Chat Interface Card -->
+    <section class="card chat-card" aria-label="AI chat interface">
+        <div class="chat-card-header">
+            <div class="card-title-group">
+                <div class="card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="card-title">Your AI Productivity Copilot</h2>
+                    <p class="card-subtitle">
+                        {% if integrations.gemini.connected %}
+                        Powered by Google Gemini • Helps you plan your day, prioritize tasks, and stay organized.
+                        {% else %}
+                        Local chat interface ready — Gemini integration not connected yet
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="restore-chat-btn" hidden>Restore Chat</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="clear-chat-btn" disabled>Clear Messages</button>
+        </div>
+
+        <!-- Chat Message Area -->
+        <div class="chat-messages" id="chat-messages" aria-live="polite">
+            <div id="chat-empty-state" class="chat-empty-wrapper">
+                {% if integrations.gemini.connected %}
+                {{ empty_state(
+                    title='Ready to organize your day',
+                    description='Ask DayPilot AI to plan your day or organize your local tasks. If an action updates your tasks, it will appear in Proposed Actions for your approval.',
+                    icon='sparkles'
+                ) }}
+                {% else %}
+                {{ empty_state(
+                    title='AI integration is not connected yet',
+                    description='Add GEMINI_API_KEY to your .env file to enable live AI replies. No fake responses are generated.',
+                    icon='sparkles',
+                    action_label='View Integration Status',
+                    action_url=url_for('settings')
+                ) }}
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Suggested Prompts -->
+        <div class="suggested-prompts-bar" aria-label="Suggested prompts">
+            {% for prompt in suggested_prompts %}
+            <button type="button" class="prompt-chip" data-prompt="{{ prompt }}">{{ prompt }}</button>
+            {% endfor %}
+        </div>
+
+        <!-- Chat Input Form -->
+        <form class="chat-input-form" id="chat-form">
+            <input
+                type="text"
+                class="chat-input"
+                id="chat-input"
+                placeholder="Ask DayPilot to organize your tasks or plan your day..."
+                autocomplete="off"
+                required
+            />
+            <button type="submit" class="btn btn-primary" id="chat-send-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13" />
+                    <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                </svg>
+                <span>Send</span>
+            </button>
+        </form>
+    </section>
+
+    <!-- Proposed Actions Panel -->
+    <aside class="proposed-actions-stack" aria-label="Proposed actions">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title-group">
+                    <div class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 11 12 14 22 4" />
+                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="card-title">Proposed Actions</h2>
+                        <p class="card-subtitle">Approve or reject AI suggestions before saving</p>
+                    </div>
+                </div>
+                <span class="badge badge-neutral" id="pending-actions-badge">0 Pending</span>
+            </div>
+
+            <div id="action-feedback" class="form-feedback text-xs" role="status"></div>
+
+            <div id="proposed-actions-list" class="actions-list"></div>
+
+            <div id="proposed-actions-empty">
+                {{ empty_state(
+                    title='No pending proposed actions',
+                    description='When DayPilot AI suggests adding, updating, or completing a task, it will appear here with Approve and Reject buttons.',
+                    icon='sparkles',
+                    compact=True
+                ) }}
+            </div>
+        </div>
+
+        {% if not integrations.gemini.connected %}
+        <!-- Shown only while Gemini is disconnected -->
+        <div class="card">
+            <div class="card-header" style="margin-bottom: 12px;">
+                <div>
+                    <h3 class="card-title" style="font-size: 0.925rem;">Approval Controls Preview</h3>
+                    <p class="card-subtitle">Design preview only — not a live AI action</p>
+                </div>
+                <span class="badge badge-pending">UI Preview</span>
+            </div>
+
+            <div class="action-preview-card">
+                <div class="action-preview-header">
+                    <span class="action-preview-title">Action Card Slot</span>
+                    <span class="text-xs text-muted">Disconnected</span>
+                </div>
+                <p class="action-preview-desc">
+                    Each proposed action will show its summary and let you approve or reject it before DayPilot modifies your tasks.
+                </p>
+                <div class="action-buttons-row">
+                    <button type="button" class="btn btn-approve btn-sm" disabled title="Available after Gemini integration">
+                        Approve
+                    </button>
+                    <button type="button" class="btn btn-reject btn-sm" disabled title="Available after Gemini integration">
+                        Reject
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/assistant.js') }}"></script>
+{% endblock %}

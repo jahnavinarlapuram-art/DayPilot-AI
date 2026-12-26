@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% from "components/empty_state.html" import empty_state %}
+{% from "components/status_badge.html" import status_badge %}
+
+{% block title %}AI Assistant{% endblock %}
+{% block page_label %}AI Assistant{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1 class="page-heading">DayPilot <span class="ai-text-accent">Assistant</span></h1>
+        <p class="page-subtitle">
+            Plan your day, discover open focus slots, prioritize tasks, and review proposed actions before anything changes.
+        </p>
+    </div>
+    <div class="page-header-actions">
+        {% if llm_live %}
+            <span class="badge badge-connected">
+                <span class="status-dot connected" aria-hidden="true"></span>
+                {{ llm_provider|title }} ({{ llm_model }})
+            </span>
+        {% else %}
+            <a href="{{ url_for('settings') }}" class="badge badge-warning">
+                <span class="status-dot" aria-hidden="true" style="background: var(--status-warning-text);"></span>
+                AI Not Configured — Setup
+            </a>
+        {% endif %}
+    </div>
+</section>
+
+<div class="assistant-layout">
+    <!-- Chat Workspace -->
+    <section class="card chat-card" aria-label="AI chat workspace">
+        <div class="chat-card-header">
+            <div class="card-title-group">
+                <div class="card-icon ai-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="card-title">Daily Copilot</h2>
+                    <p class="card-subtitle" id="assistant-subtitle">
+                        {% if llm_live %}
+                            Connected to {{ llm_provider|title }} • Changes require your approval
+                        {% else %}
+                            Connect OpenAI, Gemini, or local Ollama in Settings to activate live responses
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="clear-chat-btn" disabled>Hold to Clear</button>
+        </div>
+
+        <!-- Context Toggles (Toggle Squash) -->
+        <div class="chat-context-bar">
+            <div class="context-toggles">
+                <label class="context-toggle-label">
+                    <button type="button" class="squash-switch" id="ctx-tasks-toggle" role="switch" aria-checked="true" aria-label="Include Tasks context">
+                        <span class="squash-thumb"></span>
+                    </button>
+                    <span>Tasks</span>
+                </label>
+                <label class="context-toggle-label">
+                    <button type="button" class="squash-switch" id="ctx-calendar-toggle" role="switch" aria-checked="true" aria-label="Include Calendar context">
+                        <span class="squash-thumb"></span>
+                    </button>
+                    <span>Calendar</span>
+                </label>
+                <label class="context-toggle-label">
+                    <button type="button" class="squash-switch" id="ctx-emails-toggle" role="switch" aria-checked="true" aria-label="Include Mail context">
+                        <span class="squash-thumb"></span>
+                    </button>
+                    <span>Mail</span>
+                </label>
+            </div>
+            <span class="tap-pill-guide">
+                <span class="tap-pill-dot" aria-hidden="true"></span>
+                <span>Context shared on send</span>
+            </span>
+        </div>
+
+        <!-- Messages -->
+        <div class="chat-messages" id="chat-messages" aria-live="polite">
+            <div id="chat-skeleton" aria-hidden="true">
+                <div class="skeleton-line" style="width: 65%;"></div>
+                <div class="skeleton-line" style="width: 82%;"></div>
+            </div>
+            <div id="chat-empty-state" class="chat-empty-wrapper" hidden>
+                {{ empty_state(
+                    title='Ask DayPilot to organize your day',
+                    description='Requests are grounded in your real tasks, calendar events, and synced inbox. Proposed changes appear in the review queue before execution.',
+                    icon='sparkles',
+                    action_label=None if llm_live else 'Configure AI Model',
+                    action_url=None if llm_live else url_for('settings')
+                ) }}
+            </div>
+        </div>
+
+        <!-- Suggested Prompts -->
+        <div class="suggested-prompts-bar" aria-label="Suggested prompts">
+            {% for prompt in suggested_prompts %}
+            <button type="button" class="prompt-chip" data-prompt="{{ prompt }}">{{ prompt }}</button>
+            {% endfor %}
+        </div>
+
+        <!-- Input -->
+        <form class="chat-input-form" id="chat-form">
+            <input
+                type="text"
+                class="chat-input"
+                id="chat-input"
+                placeholder="Ask DayPilot (e.g., Organize my day or Find 90 minutes to study)..."
+                autocomplete="off"
+                required
+            />
+            <button type="submit" class="btn btn-ai" id="chat-send-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13" />
+                    <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                </svg>
+                <span>Send</span>
+            </button>
+        </form>
+    </section>
+
+    <!-- Proposed Actions Queue (Suggested vs Executed) -->
+    <aside class="proposed-actions-stack" aria-label="Proposed actions">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title-group">
+                    <div class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 11 12 14 22 4" />
+                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="card-title">Action Review Queue</h2>
+                        <p class="card-subtitle">Suggested changes wait here for approval</p>
+                    </div>
+                </div>
+                <span class="badge badge-neutral" id="pending-actions-count">0 Pending</span>
+            </div>
+
+            <div class="proposed-actions-list" id="proposed-actions-list"></div>
+
+            <div id="actions-empty-state">
+                {{ empty_state(
+                    title='No pending proposals',
+                    description='When DayPilot suggests creating tasks, scheduling focus blocks, or drafting replies, approve or dismiss each action here.',
+                    icon='sparkles',
+                    compact=True
+                ) }}
+            </div>
+        </div>
+    </aside>
+</div>
+
+<!-- Email Send Confirmation Modal -->
+<div class="modal-backdrop" id="email-confirm-modal" aria-hidden="true">
+    <div class="modal-dialog card" role="dialog" aria-modal="true" aria-labelledby="email-confirm-title">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title" id="email-confirm-title">Confirm Outgoing Email</h2>
+                <p class="card-subtitle">Review recipient and content carefully before sending</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="close-email-confirm-btn" aria-label="Close modal">✕</button>
+        </div>
+        <div class="modal-form">
+            <input type="hidden" id="confirm-action-id" />
+            <div class="form-field">
+                <label class="form-label" for="confirm-email-to">To</label>
+                <input type="email" id="confirm-email-to" class="form-control" required />
+            </div>
+            <div class="form-field">
+                <label class="form-label" for="confirm-email-subject">Subject</label>
+                <input type="text" id="confirm-email-subject" class="form-control" required />
+            </div>
+            <div class="form-field">
+                <label class="form-label" for="confirm-email-body">Message</label>
+                <textarea id="confirm-email-body" class="form-control" rows="5" required></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="cancel-email-confirm-btn">Cancel</button>
+                <button type="button" class="btn btn-primary" id="hold-send-email-btn">Hold to Send Email</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/assistant.js') }}"></script>
+{% endblock %}

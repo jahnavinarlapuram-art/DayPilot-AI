@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% from "components/empty_state.html" import empty_state %}
+{% from "components/status_badge.html" import status_badge %}
+
+{% block title %}Mail{% endblock %}
+{% block page_label %}Mail{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1 class="page-heading">Mail</h1>
+        <p class="page-subtitle">
+            Review important messages, generate AI thread summaries, extract tasks, and send confirmed replies.
+        </p>
+    </div>
+    <div class="page-header-actions">
+        {{ status_badge(integrations.gmail.connected, label_connected='Gmail Connected', label_pending='Gmail Not Connected') }}
+        {% if integrations.gmail.connected %}
+            <button type="button" class="btn btn-secondary btn-sm" id="sync-emails-btn">Sync Inbox</button>
+            <button type="button" class="btn btn-ai btn-sm" id="analyze-emails-btn">AI Triage</button>
+            <button type="button" class="btn btn-primary btn-sm" id="compose-email-btn">Compose</button>
+        {% elif integrations.gmail.configured %}
+            <a href="{{ url_for('auth_google_start') }}" class="btn btn-primary btn-sm">Connect Gmail</a>
+        {% else %}
+            <a href="{{ url_for('settings') }}" class="btn btn-primary btn-sm">Configure Gmail</a>
+        {% endif %}
+    </div>
+</section>
+
+{% if not integrations.gmail.connected %}
+<div class="info-banner">
+    <div class="info-banner-content">
+        <div class="info-banner-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="M22 7l-10 6L2 7" />
+            </svg>
+        </div>
+        <div class="info-banner-text">
+            <strong>Gmail is not connected</strong>
+            <span>Connect your Google account in Settings to sync inbox threads, summarize long emails, and extract deadlines.</span>
+        </div>
+    </div>
+    <a href="{{ url_for('auth_google_start') if integrations.gmail.configured else url_for('settings') }}" class="btn btn-secondary btn-sm">
+        {{ 'Connect Google Account' if integrations.gmail.configured else 'Open Settings' }}
+    </a>
+</div>
+{% endif %}
+
+<section class="emails-grid">
+    <!-- Inbox Thread List -->
+    <article class="card col-span-5">
+        <div class="card-header">
+            <div class="card-title-group">
+                <div class="card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="2" />
+                        <path d="M22 7l-10 6L2 7" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="card-title">Inbox</h2>
+                    <p class="card-subtitle">Select a message to inspect or convert to task</p>
+                </div>
+            </div>
+            <span class="badge badge-neutral" id="emails-count-badge">0</span>
+        </div>
+
+        <div class="email-list" id="email-list"></div>
+
+        <div id="emails-empty-state">
+            {{ empty_state(
+                title='No emails synced yet',
+                description='Connect Gmail and click Sync Inbox to inspect important threads here without inbox clutter.',
+                icon='mail',
+                compact=True
+            ) }}
+        </div>
+    </article>
+
+    <!-- Message Reader & AI Insights -->
+    <article class="card col-span-7" id="email-reader-card">
+        <div class="card-header">
+            <div class="card-title-group">
+                <div class="card-icon ai-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="card-title" id="reader-subject">Message Preview</h2>
+                    <p class="card-subtitle" id="reader-meta">Select an email from your inbox</p>
+                </div>
+            </div>
+            <div style="display: flex; gap: 8px;" id="reader-actions" hidden>
+                <button type="button" class="btn btn-secondary btn-sm" id="email-to-task-btn">+ Create Task</button>
+                <button type="button" class="btn btn-primary btn-sm" id="email-reply-btn">Reply</button>
+            </div>
+        </div>
+
+        <div id="reader-ai-summary" class="info-banner" style="margin-bottom: 14px;" hidden>
+            <div class="info-banner-text">
+                <strong>AI Summary</strong>
+                <span id="reader-ai-summary-text"></span>
+            </div>
+        </div>
+
+        <div id="reader-body" class="text-sm text-secondary" style="white-space: pre-wrap; line-height: 1.6;">
+            <div class="empty-state empty-state-compact">
+                <div class="empty-state-title">Nothing selected</div>
+                <p class="empty-state-desc">Choose a message on the left to read its content, view AI summaries, or turn it into a task.</p>
+            </div>
+        </div>
+    </article>
+</section>
+
+<!-- Compose / Reply Modal (Requires Hold-to-Confirm Send) -->
+<div class="modal-backdrop" id="compose-modal" aria-hidden="true">
+    <div class="modal-dialog card" role="dialog" aria-modal="true" aria-labelledby="compose-title">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title" id="compose-title">Compose Email</h2>
+                <p class="card-subtitle">Explicit confirmation is required before sending</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="close-compose-btn" aria-label="Close modal">✕</button>
+        </div>
+        <form id="compose-form" class="modal-form">
+            <div class="form-field">
+                <label class="form-label" for="compose-to">To *</label>
+                <input type="email" id="compose-to" class="form-control" required placeholder="recipient@example.com" />
+            </div>
+            <div class="form-field">
+                <label class="form-label" for="compose-subject">Subject *</label>
+                <input type="text" id="compose-subject" class="form-control" required maxlength="200" />
+            </div>
+            <div class="form-field">
+                <label class="form-label" for="compose-body">Message *</label>
+                <textarea id="compose-body" class="form-control" rows="6" required></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="cancel-compose-btn">Cancel</button>
+                <button type="button" class="btn btn-primary" id="hold-compose-send-btn">Hold to Send Email</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/emails.js') }}"></script>
+{% endblock %}

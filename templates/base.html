@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}DayPilot AI{% endblock %} — DayPilot AI</title>
+
+    <!-- Clean SaaS Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Modular Stylesheets -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/variables.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}" />
+</head>
+<body>
+    <div class="app-shell">
+        {% include 'components/sidebar.html' %}
+
+        <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+        <div class="main-wrapper">
+            <!-- Top Navigation Header -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button
+                        class="mobile-menu-btn"
+                        id="mobile-menu-btn"
+                        type="button"
+                        aria-label="Open navigation menu"
+                        aria-controls="app-sidebar"
+                        aria-expanded="false"
+                    >
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <line x1="3" y1="6" x2="21" y2="6" />
+                            <line x1="3" y1="12" x2="21" y2="12" />
+                            <line x1="3" y1="18" x2="21" y2="18" />
+                        </svg>
+                    </button>
+                    <div class="topbar-title-group">
+                        <span class="topbar-page-title">{% block page_label %}Dashboard{% endblock %}</span>
+                        <span class="topbar-date" id="live-current-date">Loading date...</span>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <a href="{{ url_for('assistant') }}" class="btn btn-primary btn-sm topbar-cta">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+                        </svg>
+                        <span>Ask DayPilot</span>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="page-content animate-in">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+<div id="onboarding-modal" hidden style="position:fixed;inset:0;background:rgba(9,13,22,0.75);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;z-index:3000;padding:16px;">
+    <div class="card" style="max-width:420px;width:100%;padding:22px;border-radius:16px;border-top:3px solid #8b5cf6;">
+        <h3 style="margin:0 0 6px;font-size:18px;">Welcome to DayPilot AI</h3>
+        <p class="muted" style="font-size:13px;margin:0 0 14px;">Set up your profile and preferred language to get started.</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+            <input type="text" id="onboard-name" placeholder="Your Name" style="padding:9px 12px;border-radius:8px;border:1px solid rgba(148,163,184,0.25);background:var(--bg-input,#0d121f);color:var(--text-primary,#f8fafc);" />
+            <select id="onboard-lang" style="padding:9px 12px;border-radius:8px;border:1px solid rgba(148,163,184,0.25);background:var(--bg-input,#0d121f);color:var(--text-primary,#f8fafc);">
+                <option value="en">English</option>
+                <option value="hi">Hindi (हिन्दी)</option>
+                <option value="te">Telugu (తెలుగు)</option>
+                <option value="ta">Tamil (தமிழ்)</option>
+                <option value="es">Spanish (Español)</option>
+                <option value="fr">French (Français)</option>
+                <option value="de">German (Deutsch)</option>
+                <option value="ja">Japanese (日本語)</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="onboard-save-btn">Continue</button>
+            <div style="display:flex;gap:8px;justify-content:center;margin-top:4px;">
+                <a href="/login" class="btn btn-secondary btn-sm" style="flex:1;justify-content:center;">Sign In</a>
+                <a href="/register" class="btn btn-ghost btn-sm" style="flex:1;justify-content:center;">Sign Up</a>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const modal = document.getElementById("onboarding-modal");
+    if (!modal || localStorage.getItem("daypilot_onboarded")) return;
+    modal.hidden = false;
+    modal.style.display = "flex";
+    document.getElementById("onboard-save-btn")?.addEventListener("click", () => {
+        const name = (document.getElementById("onboard-name")?.value || "").trim();
+        const lang = document.getElementById("onboard-lang")?.value || "en";
+        if (name) localStorage.setItem("daypilot_user_name", name);
+        localStorage.setItem("daypilot_language", lang);
+        localStorage.setItem("daypilot_onboarded", "1");
+        modal.style.display = "none";
+        modal.hidden = true;
+    });
+});
+</script>
+</body>
+</html>

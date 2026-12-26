@@ -1,0 +1,14 @@
+{# Reusable Integration Status Badge Macro #}
+{% macro status_badge(connected=False, label_connected='Connected', label_pending='Not Connected') %}
+{% if connected %}
+<span class="badge badge-connected">
+    <span class="status-dot connected" aria-hidden="true"></span>
+    {{ label_connected }}
+</span>
+{% else %}
+<span class="badge badge-pending">
+    <span class="status-dot" aria-hidden="true"></span>
+    {{ label_pending }}
+</span>
+{% endif %}
+{% endmacro %}
